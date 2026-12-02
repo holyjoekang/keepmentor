@@ -45,6 +45,7 @@ export default function Solutions() {
   return (
     <div className="pub">
       <PubNav me={me} />
+      <main id="main">
       <section className="ed-hero" style={{ backgroundImage: 'url(/images/program.jpg)', minHeight: 480 }}>
         <div className="pw">
           <div className="ed-kicker">Solutions</div>
@@ -81,7 +82,7 @@ export default function Solutions() {
             <div className="ed-kicker">Process</div>
             <h2 className="ed-h2 serif">도입은 네 단계로 진행됩니다</h2>
             <ul className="ed-list">
-              {PROCESS.map((p, i) => <li key={p.t}><span className="n">0{i + 1}</span><div><h4>{p.t}</h4><p>{p.d}</p></div></li>)}
+              {PROCESS.map((p, i) => <li key={p.t}><span className="n">{String(i + 1).padStart(2, '0')}</span><div><h4>{p.t}</h4><p>{p.d}</p></div></li>)}
             </ul>
           </div>
           <div className="photo" style={{ backgroundImage: 'url(/images/mentoring.jpg)' }} />
@@ -157,7 +158,8 @@ export default function Solutions() {
           </div>
         </div>
       </section>
-      <PubFooter />
+      </main>
+      <PubFooter me={me} />
     </div>
   );
 }

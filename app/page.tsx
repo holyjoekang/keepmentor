@@ -2,24 +2,23 @@
 
 import Link from 'next/link';
 import { MentoringArt } from '@/components/MentoringArt';
-import { useEffect, useState } from 'react';
 import { Icon } from '@/components/icons';
-import { PubFooter, PubNav } from '@/components/Public';
+import { PubFooter, PubNav, useOptionalMe } from '@/components/Public';
+import { LINKS, METHOD_ANCHORS } from '@/lib/nav';
 import { AxisMap, EvidenceLadder, ExperimentLoop, FlowStrip, HumanAiSplit, KpiStack, PanelRing, StageGates } from '@/components/visuals';
-import { currentUser, type Me } from '@/lib/client';
 import { FLOW, FOUNDATIONS, PANEL } from '@/lib/method-content';
 import { RED_FLAGS } from '@/lib/methodology';
 
 const GROUP_LABEL = { global: '글로벌 창업·성장 방법론', korea: '국내 창업지원 제도', coach: '코칭·교육 평가' } as const;
 
 export default function MethodPage() {
-  const [me, setMe] = useState<Me | null>(null);
-  useEffect(() => { currentUser().then(setMe).catch(() => undefined); }, []);
+  const me = useOptionalMe();
   const fw = (id: string) => FOUNDATIONS.find((f) => f.id === id);
 
   return (
     <div className="pub">
       <PubNav me={me} />
+      <main id="main">
       <section className="ed-hero" style={{ backgroundImage: 'url(/images/diagnosis.jpg)', minHeight: 460 }}>
         <div className="pw">
           <div className="ed-kicker">Methodology</div>
@@ -35,21 +34,21 @@ export default function MethodPage() {
 
       <nav className="sticky-nav" style={{ top: 63 }}>
         <div className="wrap row" style={{ padding: '0 16px' }}>
-          <a href="#flow">전체 흐름</a>
+          <a href={`#${METHOD_ANCHORS.flow}`}>진행 절차</a>
           {FLOW.map((s) => <a key={s.id} href={`#${s.id}`}>{s.no} {s.title}</a>)}
-          <a href="#diagnosis">진단 기준</a>
-          <a href="#stages">단계·관문</a>
-          <a href="#human">사람과 AI</a>
-          <a href="#panel">전문가 패널</a>
-          <a href="#kpi">성과 측정</a>
-          <a href="#foundations">근거</a>
+          <a href={`#${METHOD_ANCHORS.diagnosis}`}>진단 기준</a>
+          <a href={`#${METHOD_ANCHORS.gates}`}>단계 판정과 관문</a>
+          <a href={`#${METHOD_ANCHORS.human}`}>사람과 AI</a>
+          <a href={`#${METHOD_ANCHORS.panel}`}>전문가 패널</a>
+          <a href={`#${METHOD_ANCHORS.kpi}`}>성과 측정</a>
+          <a href={`#${METHOD_ANCHORS.foundations}`}>근거</a>
         </div>
       </nav>
 
       <div className="wrap">
-        <section id="flow" style={{ padding: '32px 0', scrollMarginTop: 110 }}>
-          <h2 className="serif" style={{ fontSize: 30 }}>전체 흐름</h2>
-          <p className="muted">표준 패키지는 사전진단 + 3회차(2주 간격) + 사후 추적입니다. 회차 수와 간격은 프로그램에 따라 1회(단회 자문)에서 최대 6회까지 바뀌지만, 단계와 기록 형식은 같습니다.</p>
+        <section id={METHOD_ANCHORS.flow} style={{ padding: '32px 0', scrollMarginTop: 110 }}>
+          <h2 className="serif" style={{ fontSize: 30 }}>진행 절차</h2>
+          <p className="muted">표준 진행은 사전진단 + 3회차(2주 간격) + 사후 추적입니다. 회차 수와 간격은 프로그램에 따라 1회(단회 자문)에서 최대 6회까지 바뀌지만, 단계와 기록 형식은 같습니다.</p>
           <FlowStrip />
         </section>
 
@@ -90,7 +89,7 @@ export default function MethodPage() {
           ))}
         </section>
 
-        <section id="diagnosis" style={{ padding: '40px 0', scrollMarginTop: 110 }}>
+        <section id={METHOD_ANCHORS.diagnosis} style={{ padding: '40px 0', scrollMarginTop: 110 }}>
           <div className="eyebrow">진단 기준</div>
           <h2 className="serif" style={{ fontSize: 30 }}>7개 축, 코어 12문항</h2>
           <p className="muted">모든 기업에 같은 12문항을 묻습니다. 문항마다 1~5점의 행동 기준이 정해져 있어 멘토가 달라도 점수가 크게 흔들리지 않습니다. 축은 정부 창업지원사업의 PSST 평가 구조(문제인식·실현가능성·성장전략·팀 구성)와 연결됩니다. 성장 단계가 높아지면 자금조달 준비도, GTM 엔진, 조직 스케일 모듈이 추가로 켜집니다.</p>
@@ -113,22 +112,23 @@ export default function MethodPage() {
           </div>
         </section>
 
-        <section id="stages" style={{ padding: '40px 0', scrollMarginTop: 110 }}>
-          <div className="eyebrow">단계와 관문</div>
+        <section id={METHOD_ANCHORS.gates} style={{ padding: '40px 0', scrollMarginTop: 110 }}>
+          <div className="eyebrow">단계 판정과 관문</div>
           <h2 className="serif" style={{ fontSize: 30 }}>업력이 아니라 증거로 단계를 판정합니다</h2>
           <p className="muted">창업 5년차라도 반복 매출이 없으면 S2로 봅니다. 다음 단계로 가려면 외부 검증 증거가 1건 이상 있어야 합니다. 딥테크·바이오·B2G는 매출 대신 PoC, 공동연구, 인허가 단계, 실증사업 선정을 증거로 인정합니다. 아래 수치는 초기 기준이며 파일럿 결과로 매년 개정합니다.</p>
           <div className="card"><StageGates /></div>
           <div className="alert info small"><Icon name="shield" size={16} /> 관문 통과 전에는 IR 자료를 만들지 않습니다. 지원사업 마감이 8주 이내이거나 런웨이가 6개월 미만일 때만 서류 대응 회차를 허용하고, 이때도 실험 카드 1개는 유지합니다.</div>
+          <p className="small" style={{ marginTop: 12 }}>단계마다 집중할 일·흔한 함정·선배 기업의 여정은 <Link href={LINKS.stages.href}>{LINKS.stages.label} 가이드</Link>에 있습니다.</p>
         </section>
 
-        <section id="human" style={{ padding: '40px 0', scrollMarginTop: 110 }}>
+        <section id={METHOD_ANCHORS.human} style={{ padding: '40px 0', scrollMarginTop: 110 }}>
           <div className="eyebrow">사람과 AI</div>
           <h2 className="serif" style={{ fontSize: 30 }}>사람이 먼저 쓰고, AI는 보완합니다</h2>
           <p className="muted">AI만으로 자동화하면 최종 결과물만 남고 중간의 사고 과정이 빠집니다. 멘토링에서는 멘토와 멘티가 상황을 직접 파악해야 합니다. 그래서 핵심 칸은 사람만 쓸 수 있고, AI 결과를 가져올 때는 사람이 쓴 내용과 나란히 비교해 멘토가 확정합니다. 모든 기록에는 "사람 작성 / AI 초안 수정 / AI 초안 그대로"가 표시됩니다.</p>
           <HumanAiSplit />
         </section>
 
-        <section id="panel" style={{ padding: '40px 0', scrollMarginTop: 110 }}>
+        <section id={METHOD_ANCHORS.panel} style={{ padding: '40px 0', scrollMarginTop: 110 }}>
           <div className="grid grid-2" style={{ alignItems: 'center', gap: 32 }}>
             <div>
               <div className="eyebrow">전문가 패널</div>
@@ -145,14 +145,14 @@ export default function MethodPage() {
           </div>
         </section>
 
-        <section id="kpi" style={{ padding: '40px 0', scrollMarginTop: 110 }}>
+        <section id={METHOD_ANCHORS.kpi} style={{ padding: '40px 0', scrollMarginTop: 110 }}>
           <div className="eyebrow">성과 측정</div>
           <h2 className="serif" style={{ fontSize: 30 }}>네 층위로 나눠 측정합니다</h2>
           <p className="muted">보고서는 성과 → 후속 성과 → 실행 → 품질 순서로 씁니다. 후속 성과만 보면 이미 잘 되는 기업만 골라 받는 왜곡이 생기므로, 처음 진단 대비 변화량으로 봅니다.</p>
           <KpiStack />
         </section>
 
-        <section id="foundations" style={{ padding: '40px 0', scrollMarginTop: 110 }}>
+        <section id={METHOD_ANCHORS.foundations} style={{ padding: '40px 0', scrollMarginTop: 110 }}>
           <div className="eyebrow">근거</div>
           <h2 className="serif" style={{ fontSize: 30 }}>참고한 방법론 12가지와 적용한 곳</h2>
           <p className="muted">각 방법론에서 검증된 요소를 골라 Keep Mentor의 절차에 적용했습니다. 소개한 저자·기관과 제휴 관계는 없습니다.</p>
@@ -178,7 +178,8 @@ export default function MethodPage() {
           <Link href={me ? '/home' : '/login'} className="btn primary lg">{me ? '내 멘토링으로' : '로그인'} <Icon name="arrow" size={16} /></Link>
         </div>
       </div>
-      <PubFooter />
+      </main>
+      <PubFooter me={me} />
     </div>
   );
 }

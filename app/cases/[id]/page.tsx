@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Icon } from '@/components/icons';
+import { methodHref } from '@/lib/nav';
 import { PubFooter, PubNav, useOptionalMe } from '@/components/Public';
 import { CasesLock } from '@/components/CasesLock';
 import { stageName, trackName, useCases } from '@/lib/cases';
@@ -28,6 +29,7 @@ export default function CaseDetail() {
   return (
     <div className="pub">
       <PubNav me={me} />
+      <main id="main">
       {locked && <CasesLock codeEnabled={locked.codeEnabled} onUnlocked={reload} />}
       {error && <div className="pw"><div className="alert error">{error}</div></div>}
       {data && !c && <div className="pw" style={{ padding: 48 }}><div className="card">사례를 찾을 수 없습니다. <Link href="/cases">사례집으로</Link></div></div>}
@@ -153,7 +155,7 @@ export default function CaseDetail() {
                     <strong>Keep Mentor에서는 이렇게 이어집니다</strong>
                     <p className="small muted" style={{ margin: '4px 0 0' }}>근본 원인은 진단 리포트의 병목으로, 2주 과제는 실험 카드로, 성공 신호는 증거등급 상승으로 기록합니다.</p>
                   </div>
-                  <Link href="/#exp" className="btn">실험 카드 보기</Link>
+                  <Link href={methodHref('exp')} className="btn">실험 카드 보기</Link>
                 </div>
               </div>
 
@@ -166,7 +168,8 @@ export default function CaseDetail() {
           </section>
         </>
       )}
-      <PubFooter />
+      </main>
+      <PubFooter me={me} />
     </div>
   );
 }

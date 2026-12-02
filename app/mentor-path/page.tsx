@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/icons';
+import { LINKS } from '@/lib/nav';
 import { PubFooter, PubNav, useOptionalMe } from '@/components/Public';
 import {
   AREAS, CERTS, CRITERIA, ETHICS, EVIDENCE, FAQ, POSITIONS, ROADMAP, ROLES, SOURCES,
@@ -31,6 +33,7 @@ export default function MentorPathPage() {
   return (
     <div className="pub">
       <PubNav me={me} />
+      <main id="main">
 
       <section className="ed-hero" style={{ backgroundImage: 'url(/images/mentoring.jpg)', minHeight: 520 }}>
         <div className="pw">
@@ -126,8 +129,8 @@ export default function MentorPathPage() {
             </details>
           ))}
           <div className="row" style={{ marginTop: 28, gap: 12 }}>
-            <Link href="/" className="btn">Keep Mentor 멘토링 방법론 <Icon name="arrow" size={15} /></Link>
-            <Link href="/cases" className="btn">멘토링 사례집</Link>
+            <Link href={LINKS.method.href} className="btn">{LINKS.method.label} <Icon name="arrow" size={15} /></Link>
+            <Link href={LINKS.cases.href} className="btn">{LINKS.cases.label} 🔒</Link>
           </div>
 
           <details style={{ marginTop: 32 }} open>
@@ -144,7 +147,8 @@ export default function MentorPathPage() {
         </div>
       </section>
 
-      <PubFooter />
+      </main>
+      <PubFooter me={me} />
     </div>
   );
 }
@@ -287,7 +291,7 @@ function Result({ verdicts, recs, draft, areas, copied, onCopy }: { verdicts: Ve
             <thead><tr><th>강점</th><th>도울 수 있는 문제</th><th>맞는 단계</th></tr></thead>
             <tbody>{picked.map((a) => <tr key={a.code}><td className="small" style={{ fontWeight: 600 }}>{a.label}</td><td className="small">{a.mentorTopic}</td><td className="small muted">{a.stage}</td></tr>)}</tbody>
           </table>
-          <p className="xsmall muted" style={{ marginTop: 6 }}>단계 코드는 <Link href="/stages">성장 단계 가이드</Link>의 S0(아이디어)~S4(스케일업)입니다.</p>
+          <p className="xsmall muted" style={{ marginTop: 6 }}>단계 코드는 <Link href={LINKS.stages.href}>{LINKS.stages.label} 가이드</Link>의 S0(아이디어)~S4(스케일업)입니다.</p>
         </>
       )}
 
@@ -298,13 +302,5 @@ function Result({ verdicts, recs, draft, areas, copied, onCopy }: { verdicts: Ve
       <pre className="small" style={{ whiteSpace: 'pre-wrap', background: 'var(--bg)', padding: 14, borderRadius: 4, margin: 0, fontFamily: 'inherit' }}>{draft}</pre>
       <p className="xsmall muted" style={{ marginTop: 6 }}>괄호 부분은 직접 숫자로 채우세요. 공고의 역량기술서·멘토 스토리북에 그대로 옮겨 다듬어 쓸 수 있습니다.</p>
     </div>
-  );
-}
-
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" aria-pressed={on} onClick={onClick} style={{ padding: '5px 12px', minHeight: 0, borderRadius: 999, fontSize: 13, background: on ? 'var(--accent)' : 'var(--surface)', color: on ? '#fff' : 'var(--text)', borderColor: on ? 'var(--accent)' : 'var(--border-strong)' }}>
-      {children}
-    </button>
   );
 }

@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { Logo } from './Logo';
 import { currentUser, type Me } from '@/lib/client';
+import { FOOTER_GROUPS, LINKS, PUBLIC_TOP, SITE, isCurrent, visible, type NavLink, type Viewer } from '@/lib/nav';
 
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '';
 
@@ -13,70 +15,88 @@ export function useOptionalMe() {
   return me;
 }
 
+const viewerOf = (me?: Me | null): Viewer => ({ loggedIn: !!me, admin: !!me?.is_admin });
+
+function NavItem({ link, pathname, className }: { link: NavLink; pathname: string; className?: string }) {
+  const on = isCurrent(link, pathname);
+  return (
+    <Link href={link.href} className={`${className ?? ''}${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined}>
+      {link.label}{link.locked && <span aria-label="열람 제한" title="로그인 또는 열람 코드 필요" style={{ marginLeft: 3, fontSize: '0.85em' }}>🔒</span>}
+    </Link>
+  );
+}
+
+// details 기반 모바일 메뉴: 링크를 누르거나 바깥을 누르거나 Esc를 누르면 닫힌다
+export function useCloseOnNavigate() {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const pathname = usePathname();
+  useEffect(() => { if (ref.current) ref.current.open = false; }, [pathname]);
+  useEffect(() => {
+    const close = (e: Event) => {
+      const el = ref.current;
+      if (!el || !el.open) return;
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !el.contains(e.target as Node)) el.open = false;
+    };
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', close);
+    return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', close); };
+  }, []);
+  const onLinkClick = () => { if (ref.current) ref.current.open = false; };
+  return { ref, onLinkClick };
+}
+
 export function PubNav({ me }: { me?: Me | null }) {
+  const pathname = usePathname() ?? '/';
+  const v = viewerOf(me);
+  const { ref, onLinkClick } = useCloseOnNavigate();
+  const account = me ? LINKS.home : LINKS.login;
   return (
     <header className="pub-nav">
+      <a href="#main" className="skip-link">본문 바로가기</a>
       <div className="in">
         <div className="row" style={{ gap: 28 }}>
-          <Link href="/" aria-label="Keep Mentor 홈"><Logo size={30} /></Link>
-          <nav className="row hide-sm" style={{ gap: 22 }}>
-            <Link href="/" className="nl">방법론</Link>
-            <Link href="/#flow" className="nl">진행 절차</Link>
-            <Link href="/stages" className="nl">성장 단계</Link>
-            <Link href="/mentor-path" className="nl">멘토 되기</Link>
-            <Link href="/cases" className="nl">사례</Link>
-            <Link href="/solutions" className="nl">도입 안내</Link>
-            <Link href="/about" className="nl">소개</Link>
-            <Link href="/#foundations" className="nl">근거</Link>
+          <Link href="/" aria-label={`${SITE.name} 홈`}><Logo size={30} /></Link>
+          <nav className="row hide-sm" style={{ gap: 22 }} aria-label="주 메뉴">
+            {PUBLIC_TOP.map((l) => <NavItem key={l.key} link={l} pathname={pathname} className="nl" />)}
           </nav>
         </div>
         <div className="row" style={{ gap: 14 }}>
-          <Link href={me ? '/home' : '/login'} className="nl" style={{ fontWeight: 600 }}>{me ? '내 멘토링' : '로그인'}</Link>
-          <Link href="/solutions#contact" className="btn indigo">도입 문의</Link>
-          <details className="mobile-menu"><summary aria-label="사이트 메뉴">메뉴 ☰</summary><nav aria-label="모바일 메뉴">
-            <Link href="/">방법론</Link><Link href="/stages">성장 단계</Link><Link href="/mentor-path">멘토 되기</Link><Link href="/cases">사례</Link><Link href="/solutions">도입 안내</Link><Link href="/about">소개</Link><Link href="/home">내 멘토링</Link><Link href="/meetings">멘토 회의</Link><Link href="/solutions#contact">도입 문의</Link>
-          </nav></details>
+          <NavItem link={account} pathname={pathname} className="nl strong" />
+          <Link href={LINKS.contact.href} className="btn indigo">{LINKS.contact.label}</Link>
+          <details className="mobile-menu" ref={ref}>
+            <summary aria-label="사이트 메뉴 열기">메뉴 ☰</summary>
+            <nav aria-label="모바일 메뉴" onClick={onLinkClick}>
+              {PUBLIC_TOP.map((l) => <NavItem key={l.key} link={l} pathname={pathname} />)}
+              <hr />
+              {[LINKS.login, LINKS.home, LINKS.meetings].filter((l) => visible(l, v)).map((l) => <NavItem key={l.key} link={l} pathname={pathname} />)}
+              <NavItem link={LINKS.contact} pathname={pathname} />
+            </nav>
+          </details>
         </div>
       </div>
     </header>
   );
 }
 
-export function PubFooter() {
+export function PubFooter({ me }: { me?: Me | null }) {
+  const v = viewerOf(me);
   return (
     <footer className="ed-foot">
       <div className="pw">
         <div className="cols">
           <div>
             <Logo size={30} />
-            <p style={{ marginTop: 14, maxWidth: 360 }}>진단 → 처방 → 실험 → 점검. 사람이 먼저 쓰고 AI는 보완하는 스타트업 멘토링 방법론과 운영 도구.</p>
+            <p style={{ marginTop: 14, maxWidth: 360 }}>{SITE.tagline}.</p>
           </div>
-          <div>
-            <h5>방법론</h5>
-            <Link href="/#flow">진행 절차</Link>
-            <Link href="/#diagnosis">진단 기준</Link>
-            <Link href="/#stages">단계와 관문</Link>
-            <Link href="/#kpi">성과 측정</Link>
-            <Link href="/stages">성장 단계 가이드</Link>
-            <Link href="/mentor-path">정부지원 멘토 되기</Link>
-            <Link href="/cases">사례집</Link>
-          </div>
-          <div>
-            <h5>도입</h5>
-            <Link href="/solutions">도입 패키지</Link>
-            <Link href="/solutions#process">도입 절차</Link>
-            <Link href="/solutions#faq">자주 묻는 질문</Link>
-            <Link href="/solutions#contact">도입 문의</Link>
-          </div>
-          <div>
-            <h5>이용</h5>
-            <Link href="/about">Keep Mentor 소개</Link>
-            <Link href="/login">로그인</Link>
-            <Link href="/guide">Claude 프로젝트 지침</Link>
-          </div>
+          {FOOTER_GROUPS.map((g) => (
+            <div key={g.title}>
+              <h5>{g.title}</h5>
+              {g.links.filter((l) => visible(l, v)).map((l) => <Link key={l.key} href={l.href}>{l.label}</Link>)}
+            </div>
+          ))}
         </div>
         <div className="base">
-          Keep Mentor · Keep 브랜드의 멘토링 서비스. 소개한 방법론의 저자·기관과 제휴 관계는 없습니다. 사진: Unsplash.
+          {SITE.name} · Keep 브랜드의 멘토링 서비스. 소개한 방법론의 저자·기관과 제휴 관계는 없습니다. 사진: Unsplash.
         </div>
       </div>
     </footer>
