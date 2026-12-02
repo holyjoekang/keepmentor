@@ -3,13 +3,15 @@
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { PubFooter, PubNav, useOptionalMe } from '@/components/Public';
-import { EvidenceLadder, ExperimentLoop, FlowStrip, HumanAiSplit, KpiStack } from '@/components/visuals';
-import { FOUNDATIONS, PRINCIPLES } from '@/lib/method-content';
+import { FlowStrip } from '@/components/visuals';
+import { FLOW, FOUNDATIONS, PRINCIPLES } from '@/lib/method-content';
+import { AXES, CORE_QUESTIONS } from '@/lib/methodology';
+import { LINKS, methodHref } from '@/lib/nav';
 
 const INSIGHTS = [
-  { img: '/images/diagnosis.jpg', tag: '진단', title: '주장이 아니라 증거로 현재 위치를 판정합니다', text: '7축·12문항 표준 진단과 증거등급(E0~E4)으로, 멘토가 달라도 같은 기준의 진단 리포트가 나옵니다.', href: '/#diagnosis' },
-  { img: '/images/experiment.jpg', tag: '실행', title: '모든 회차는 2주짜리 실험으로 끝납니다', text: '가설 · 방법 · 성공 기준 · 기한을 정한 실험 카드로 조언을 실행으로 바꾸고, 다음 회차는 결과 점검으로 시작합니다.', href: '/#exp' },
-  { img: '/images/outcome.jpg', tag: '성과', title: '멘토링 횟수가 아니라 변화를 보고합니다', text: '목표 문항의 증거등급 상승과 3·6개월 후 후속 성과로, 기관이 예산의 근거를 갖게 됩니다.', href: '/#kpi' },
+  { img: '/images/diagnosis.jpg', tag: '진단', title: '주장이 아니라 증거로 현재 위치를 판정합니다', text: `${AXES.length + 1}축·${CORE_QUESTIONS.length}문항 표준 진단과 증거등급(E0~E4)으로, 멘토가 달라도 같은 기준의 진단 리포트가 나옵니다.`, href: methodHref('diagnosis') },
+  { img: '/images/experiment.jpg', tag: '실행', title: '모든 회차는 2주짜리 실험으로 끝납니다', text: '가설 · 방법 · 성공 기준 · 기한을 정한 실험 카드로 조언을 실행으로 바꾸고, 다음 회차는 결과 점검으로 시작합니다.', href: methodHref('exp') },
+  { img: '/images/outcome.jpg', tag: '성과', title: '멘토링 횟수가 아니라 변화를 보고합니다', text: '목표 문항의 증거등급 상승과 3·6개월 후 후속 성과로, 기관이 예산의 근거를 갖게 됩니다.', href: methodHref('kpi') },
 ];
 
 const AUDIENCE = [
@@ -24,21 +26,22 @@ export default function Landing() {
   return (
     <div className="pub">
       <PubNav me={me} />
+      <main id="main">
 
       <section className="ed-hero" style={{ backgroundImage: 'url(/images/hero.jpg)' }}>
         <div className="pw">
-          <div className="ed-kicker">Startup Mentoring Methodology</div>
+          <div className="ed-kicker">About Keep Mentor</div>
           <h1 className="serif" style={{ marginTop: 18 }}>멘토링의 품질을<br />증거로 증명합니다.</h1>
           <p className="lead">Keep Mentor는 검증된 창업 방법론과 국내 창업지원 제도의 평가 구조를 하나의 절차로 엮은 스타트업 멘토링 방법론이자 운영 도구입니다. 진단하고, 실험하고, 변화를 측정합니다.</p>
           <div className="row" style={{ marginTop: 28, gap: 12 }}>
             <Link href="/solutions#contact" className="btn dawn lg">도입 문의 <Icon name="arrow" size={16} /></Link>
-            <Link href="/" className="btn line-light lg">방법론 살펴보기</Link>
+            <Link href={LINKS.method.href} className="btn line-light lg">방법론 살펴보기</Link>
           </div>
           <div className="ed-facts">
-            <div><strong>6단계</strong><span>사전진단부터 사후 추적까지</span></div>
-            <div><strong>12문항</strong><span>7개 축의 표준 진단</span></div>
+            <div><strong>{FLOW.length}단계</strong><span>진행 절차: 사전진단부터 사후 추적까지</span></div>
+            <div><strong>{CORE_QUESTIONS.length}문항</strong><span>{AXES.length + 1}개 축의 표준 진단</span></div>
             <div><strong>E0–E4</strong><span>증거등급에 따른 점수 상한</span></div>
-            <div><strong>12개</strong><span>참고한 검증 방법론</span></div>
+            <div><strong>{FOUNDATIONS.length}개</strong><span>참고한 검증 방법론</span></div>
           </div>
         </div>
       </section>
@@ -58,14 +61,19 @@ export default function Landing() {
               </Link>
             ))}
           </div>
+          <div className="row" style={{ gap: 22, marginTop: 28, flexWrap: 'wrap' }}>
+            <Link href={methodHref('human')} className="textlink">사람과 AI의 역할 나누기 <Icon name="arrow" size={15} /></Link>
+            <Link href={methodHref('foundations')} className="textlink">참고한 방법론 {FOUNDATIONS.length}가지 <Icon name="arrow" size={15} /></Link>
+            <Link href={LINKS.method.href} className="textlink">방법론 전체 보기 <Icon name="arrow" size={15} /></Link>
+          </div>
         </div>
       </section>
 
       <section className="ed-sec tint" id="approach">
         <div className="pw">
           <div className="ed-kicker">Our approach</div>
-          <h2 className="ed-h2 serif">6단계로 진행되고, 단계마다 남는 결과물이 정해져 있습니다</h2>
-          <p className="ed-intro">약 6~8주. 어느 기관의 어느 멘토가 맡아도 같은 순서, 같은 형식으로 기록됩니다. 3·4단계는 회차마다 반복되는 실험 순환입니다.</p>
+          <h2 className="ed-h2 serif">진행 절차 {FLOW.length}단계, 단계마다 남는 결과물이 정해져 있습니다</h2>
+          <p className="ed-intro">사전진단부터 3회차까지 약 5주, 이후 3·6개월 뒤 사후 추적. 어느 기관의 어느 멘토가 맡아도 같은 순서, 같은 형식으로 기록됩니다. 3·4단계는 회차마다 반복되는 실험 순환입니다.</p>
           <FlowStrip linkBase="/" />
         </div>
       </section>
@@ -78,41 +86,19 @@ export default function Landing() {
             <h2 className="ed-h2 serif">네 가지 원칙</h2>
             <ul className="ed-list">
               {PRINCIPLES.map((p, i) => (
-                <li key={p.title}><span className="n">0{i + 1}</span><div><h4>{p.title}</h4><p>{p.text}</p></div></li>
+                <li key={p.title}><span className="n">{String(i + 1).padStart(2, '0')}</span><div><h4>{p.title}</h4><p>{p.text}</p></div></li>
               ))}
             </ul>
           </div>
         </div>
       </section>
 
-      <section className="ed-sec tint">
-        <div className="pw ed-split">
-          <div>
-            <div className="ed-kicker">Evidence</div>
-            <h2 className="ed-h2 serif">점수는 근거의 종류만큼만 올라갑니다</h2>
-            <p className="ed-intro" style={{ marginBottom: 0 }}>"고객이 좋다고 했다"와 "고객이 돈을 냈다"는 다른 증거입니다. 모든 문항에 근거를 붙이고, 근거의 등급이 점수 상한을 정합니다. 기관과 업종이 달라도 비교할 수 있는 공통 기준입니다.</p>
-          </div>
-          <div className="card" style={{ margin: 0 }}><EvidenceLadder /></div>
-        </div>
-      </section>
-
-      <section className="ed-sec">
-        <div className="pw ed-split">
-          <div className="card flat" style={{ margin: 0, display: 'flex', justifyContent: 'center' }}><ExperimentLoop /></div>
-          <div>
-            <div className="ed-kicker">Experiments</div>
-            <h2 className="ed-h2 serif">조언은 잴 수 없지만, 실험은 잴 수 있습니다</h2>
-            <p className="ed-intro" style={{ marginBottom: 12 }}>실험 카드는 실행률, 성공률, 학습 속도로 성과를 보여줍니다. 대표가 직접 적은 결과를 보고 Pivot · Persevere · Kill을 결정합니다.</p>
-            <p className="small faint">근거: 고객 개발(Steve Blank), 린 스타트업(Eric Ries), Jobs To Be Done(Clayton Christensen)</p>
-          </div>
-        </div>
-      </section>
 
       <section className="ed-sec ink">
         <div className="pw ed-split">
           <div>
             <div className="ed-kicker">Case Library</div>
-            <h2 className="ed-h2 serif" style={{ color: '#fff' }}>대표가 가져오는 질문 66개와 그 해결 과정</h2>
+            <h2 className="ed-h2 serif" style={{ color: '#fff' }}>대표가 가져오는 질문과 그 해결 과정</h2>
             <p className="ed-intro">“지인 12명이 좋다고 했어요”, “PoC를 하고 싶어요”, “연락이 잘 안 돼요.” 단계별로 가장 자주 나오는 이슈를 근본 원인, 진단 질문, 세션 진행, 2주 과제, 멘토의 함정까지 정리한 사례집입니다.</p>
             <div className="row" style={{ gap: 12 }}>
               <Link href="/cases" className="btn dawn lg">사례집 보기 <Icon name="arrow" size={16} /></Link>
@@ -121,9 +107,9 @@ export default function Landing() {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {[
-              { t: '단계별 사례 48건', d: '문제 탐색부터 확장까지, 단계마다 대표들이 가장 자주 가져오는 이슈' },
-              { t: 'B2B·PoC 트랙 10건 + 플레이북', d: 'PoC 시작 전·진행 중·종료 후 체크리스트, 제안서 1장 구성' },
-              { t: '멘토링 운영 트랙 8건', d: '연락·일정·경계 설정, 3회차 단기 프로그램, 수행보고서 예시' },
+              { t: '단계별 사례', d: '문제 탐색부터 확장까지, 단계마다 대표들이 가장 자주 가져오는 이슈' },
+              { t: 'B2B·PoC 트랙 + 플레이북', d: 'PoC 시작 전·진행 중·종료 후 체크리스트, 제안서 1장 구성' },
+              { t: '멘토링 운영 트랙', d: '연락·일정·경계 설정, 3회차 단기 프로그램, 수행보고서 예시' },
             ].map((x) => (
               <Link key={x.t} href="/cases" style={{ display: 'block', padding: '18px 20px', border: '1px solid rgba(255,255,255,0.16)', borderRadius: 4, color: '#fff' }}>
                 <div className="serif" style={{ fontSize: 18 }}>{x.t}</div>
@@ -155,44 +141,6 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="ed-sec">
-        <div className="pw">
-          <div className="ed-kicker">Foundations</div>
-          <h2 className="ed-h2 serif">검증된 방법론과 국내 제도의 평가 구조를 따랐습니다</h2>
-          <p className="ed-intro">실리콘밸리 창업 방법론, 스케일업 경영 프레임워크, 정부 창업지원사업의 평가 구조, 코칭·교육 평가 모델에서 검증된 요소를 골라 하나의 절차로 엮었습니다.</p>
-          <div className="grid grid-3">
-            {FOUNDATIONS.slice(0, 6).map((f) => (
-              <div key={f.id} className="fw-card" style={{ borderRadius: 4 }}>
-                <strong>{f.name}</strong>
-                <div className="src">{f.source}</div>
-                <div className="small">{f.idea}</div>
-                <div className="use"><strong>적용</strong> · {f.use}</div>
-              </div>
-            ))}
-          </div>
-          <div style={{ marginTop: 22 }}><Link href="/#foundations" className="textlink">근거 12가지 모두 보기 <Icon name="arrow" size={15} /></Link></div>
-        </div>
-      </section>
-
-      <section className="ed-sec ink">
-        <div className="pw">
-          <div className="ed-kicker">People first</div>
-          <h2 className="ed-h2 serif" style={{ color: '#fff' }}>AI가 대신 멘토링하지 않도록 설계했습니다</h2>
-          <p className="ed-intro">AI가 처음부터 끝까지 자동으로 돌면 회의에서 무엇을 논의했는지, 왜 다음 단계로 넘어가는지 같은 사고 과정이 빠집니다. 핵심 기록은 사람이 먼저 쓰고, 그 칸이 비어 있으면 다음 단계로 넘어갈 수 없습니다.</p>
-          <div style={{ color: 'var(--text)' }}><HumanAiSplit /></div>
-        </div>
-      </section>
-
-      <section className="ed-sec">
-        <div className="pw ed-split">
-          <div>
-            <div className="ed-kicker">Measurement</div>
-            <h2 className="ed-h2 serif">네 층위로 측정하고 보고합니다</h2>
-            <p className="ed-intro" style={{ marginBottom: 0 }}>Kirkpatrick 교육 평가 모델의 네 수준에 맞췄습니다. 만족도는 멘토 품질 관리에만 쓰고, 성과는 증거등급 상승과 3·6개월 뒤의 후속 성과로 봅니다.</p>
-          </div>
-          <KpiStack />
-        </div>
-      </section>
 
       <section className="ed-cta" style={{ backgroundImage: 'url(/images/city.jpg)' }}>
         <div className="pw">
@@ -205,7 +153,8 @@ export default function Landing() {
           </div>
         </div>
       </section>
-      <PubFooter />
+      </main>
+      <PubFooter me={me} />
     </div>
   );
 }

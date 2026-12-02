@@ -26,8 +26,6 @@ p { margin: 0 0 10px; }
 
 /* top bar */
 .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: rgba(255,255,255,0.86); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
-.topbar.dark { background: rgba(15,27,51,0.92); border-bottom-color: rgba(255,255,255,0.08); color: #fff; }
-.topbar.dark a.navlink { color: rgba(255,255,255,0.78); }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: -0.02em; color: inherit; font-size: 16px; }
 .brand:hover { text-decoration: none; }
 .brand .mark { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--blue)); display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 800; }
@@ -536,8 +534,32 @@ input:focus, select:focus, textarea:focus { outline: 3px solid #0071e34d; outlin
 .ed-sec.ink .ed-kicker { color: #a1a1a6; }
 .ed-sec.ink .btn.line-light { color: #fff; border-color: #aaa; }
 .ed-sec.ink .badge[style*="var(--dawn)"] { color: #fff !important; }
-@media (max-width: 900px) { .topbar .mobile-menu nav { left: 0; right: auto; } }
 .sticky-nav a, .tabs button { flex-shrink: 0; }
 
 .activity-detail > div { display:grid;grid-template-columns:140px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--border); }
 .activity-detail dt { color:var(--text-2); }.activity-detail dd { margin:0;overflow-wrap:anywhere; }
+
+/* ── 내비게이션 정리 (lib/nav.ts 단일 정본) ─────────────────── */
+.ed-foot .cols { grid-template-columns: 1.6fr repeat(4, 1fr); }
+@media (max-width: 900px) { .ed-foot .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pub-nav a.nl.on, a.navlink.on { color: var(--text); font-weight: 700; }
+.pub-nav a.nl.on { box-shadow: inset 0 -2px 0 var(--accent); }
+.pub-nav a.nl.strong { font-weight: 600; }
+.mobile-menu summary::-webkit-details-marker { display: none; }
+.mobile-menu summary::marker { content: ''; }
+.mobile-menu nav hr { border: none; border-top: 1px solid var(--border); margin: 6px 0; }
+.mobile-menu nav a.on { font-weight: 700; color: var(--accent); }
+.skip-link { position: absolute; left: -9999px; top: 8px; z-index: 100; background: #fff; padding: 8px 14px; border-radius: 8px; }
+.skip-link:focus { left: 12px; }
+/* 앱 상단바: 항목이 많아(관리자 최대 8개) 1100px 이하에서는 메뉴 ☰ 하나로 접는다. 데스크톱 링크와 메뉴는 동시에 보이지 않는다 */
+@media (max-width: 1100px) {
+  .topbar .hide-md { display: none; }
+  .topbar .mobile-menu { display: block; position: relative; }
+  .topbar .mobile-menu summary { cursor: pointer; list-style: none; font-size: 13px; padding: 8px; }
+  .topbar .mobile-menu nav { position: absolute; right: 0; top: 42px; width: 220px; z-index: 40; background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 14px; box-shadow: var(--shadow-lg); }
+  .topbar .mobile-menu nav a { display: block; padding: 10px 14px; color: var(--text); }
+}
+@media (min-width: 1101px) { .topbar .mobile-menu { display: none; } }
+/* 공용 칩 버튼 (components/Chip.tsx) */
+.chip-btn { padding: 5px 12px; min-height: 34px; border-radius: 999px; font-size: 13px; background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.chip-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }

@@ -3,8 +3,8 @@ import './globals.css';
 import { ActivityTracker } from '@/components/ActivityTracker';
 
 export const metadata: Metadata = {
-  title: 'Keep Mentor',
-  description: '진단 → 처방 → 실험 → 점검. 사람이 먼저 쓰고 AI는 보완하는 스타트업 멘토링 기록 앱',
+  title: { default: 'Keep Mentor · 스타트업 멘토링 방법론', template: '%s | Keep Mentor' },
+  description: '사람이 먼저 쓰고 AI는 보완하는 스타트업 멘토링 방법론과 운영 도구. 진단 기준, 단계 판정, 회차 운영, 성과 측정을 공개합니다.',
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, colorScheme: 'light', themeColor: '#ffffff' };
 

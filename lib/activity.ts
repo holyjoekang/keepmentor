@@ -3,7 +3,7 @@ export const EVENTS = ['page_view','tab_view','login_success','login_failure','l
 export type Activity = { id:string; ts:string; event:string; user:string; visitor:string; session:string; path:string; tab:string; device:string; browser:string; source:string; status:number; duration:number; action:string; target:string };
 export function safePath(value: unknown) {
   const path = String(value ?? '').split(/[?#]/)[0];
-  return /^\/(?:|home|meetings|admin(?:\/analytics)?|login|cases(?:\/[A-Za-z0-9_-]{1,100})?|about|solutions|method|guide|setup|eng\/[A-Za-z0-9_-]{1,100}(?:\/brief)?)$/.test(path) ? path : '/other';
+  return /^\/(?:|home|meetings|admin(?:\/analytics)?|login|cases(?:\/[A-Za-z0-9_-]{1,100})?|about|solutions|stages|mentor-path|method|guide|setup|eng\/[A-Za-z0-9_-]{1,100}(?:\/brief)?)$/.test(path) ? path : '/other';
 }
 export function normalizeActivity(row: Record<string, unknown>): Activity {
   let d: Record<string, unknown> = {};

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/icons';
 import { PubFooter, PubNav, useOptionalMe } from '@/components/Public';
 import { CasesLock } from '@/components/CasesLock';
@@ -36,6 +37,7 @@ export default function CasesPage() {
   return (
     <div className="pub">
       <PubNav me={me} />
+      <main id="main">
       <section className="ed-hero" style={{ backgroundImage: 'url(/images/experiment.jpg)', minHeight: 520 }}>
         <div className="pw">
           <div className="ed-kicker">Case Library</div>
@@ -43,7 +45,7 @@ export default function CasesPage() {
           <p className="lead">고객 검증부터 AI 품질, 결제, 개발·운영까지 멘티들이 반복해서 겪는 문제를 다룹니다. 공개 자료와 기존 방법론을 바탕으로 원인 가설, 진단 질문, 2주 실행 과제와 확인할 증거를 정리했습니다. 사례는 교육용 재구성이며 각 사례의 출처를 함께 확인하세요.</p>
           <div className="ed-facts">
             <div><strong>{data ? data.cases.length : '–'}건</strong><span>멘토링 사례</span></div>
-            <div><strong>{data ? data.stages.length : '–'}단계</strong><span>문제 탐색부터 확장까지</span></div>
+            <div><strong>{data ? data.stages.length : '–'}구간</strong><span>사례 분류(S0~S5)</span></div>
             <div><strong>{data ? data.tracks.length : '–'}개 트랙</strong><span>B2B·PoC, 멘토링 운영</span></div>
             <div><strong>{data ? data.cases.filter((c) => c.dialogue?.length).length : '–'}건</strong><span>세션 대화 재연 포함</span></div>
           </div>
@@ -56,8 +58,8 @@ export default function CasesPage() {
           <div className="alert info" style={{ marginBottom: 28 }}>
             <Icon name="shield" size={18} />
             <div className="small">
-              에이전트 시뮬레이션으로 만든 대표 사례입니다. 국내외 멘토링 베스트 프랙티스와 공공 스케일업 멘토링 의뢰 조건을 바탕으로 했으며, 실제 기업의 기록이 아닙니다.
-              {data?.source.note && <> {data.source.note}</>} 출처: <a href={data?.source.url ?? '#'} target="_blank" rel="noopener">{data?.source.name ?? 'Joyhouse 스타트업 멘토링'}</a>{data?.source.edition && ` (${data.source.edition})`}
+              모든 사례는 교육용으로 재구성했으며 실제 기업의 멘토링 기록이 아닙니다. 대부분은 국내외 멘토링 베스트 프랙티스와 공공 스케일업 멘토링 의뢰 조건을 바탕으로 한 에이전트 시뮬레이션이고, WEB 사례는 공개 자료를 바탕으로 정리했습니다. 사례 분류(S0~S5)는 사례 묶음용이며, 기업 단계 판정은 성장 단계 가이드의 S0~S4를 따릅니다.
+              {data?.source.note && <> {data.source.note}</>} 출처: {data?.source.url ? <a href={data.source.url} target="_blank" rel="noopener">{data.source.name}</a> : (data?.source.name ?? 'Joyhouse 스타트업 멘토링')}{data?.source.edition && ` (${data.source.edition})`}
             </div>
           </div>
 
@@ -127,16 +129,9 @@ export default function CasesPage() {
       </section>}
 
       {data && data.tracks.map((t) => <TrackSection key={t.code} t={t} />)}
-      <PubFooter />
+      </main>
+      <PubFooter me={me} />
     </div>
-  );
-}
-
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button onClick={onClick} style={{ padding: '5px 12px', borderRadius: 999, fontSize: 13, background: on ? 'var(--accent)' : 'var(--surface)', color: on ? '#fff' : 'var(--text)', borderColor: on ? 'var(--accent)' : 'var(--border-strong)' }}>
-      {children}
-    </button>
   );
 }
 
@@ -181,7 +176,7 @@ function TrackSection({ t }: { t: CaseTrack }) {
             <table className="small"><tbody>{Object.entries(t.report_example).map(([k, v]) => <tr key={k}><th style={{ width: 180, textTransform: 'none', letterSpacing: 0 }}>{k}</th><td>{v}</td></tr>)}</tbody></table>
           </div>
         )}
-        <ul className="ed-list">{t.takeaways.map((x, i) => <li key={x}><span className="n">0{i + 1}</span><div><p style={{ color: 'var(--text)' }}>{x}</p></div></li>)}</ul>
+        <ul className="ed-list">{t.takeaways.map((x, i) => <li key={x}><span className="n">{String(i + 1).padStart(2, '0')}</span><div><p style={{ color: 'var(--text)' }}>{x}</p></div></li>)}</ul>
         <div style={{ marginTop: 20 }}><a href={`/cases?track=${t.code}`} className="textlink" onClick={(e) => { e.preventDefault(); window.location.href = `/cases?track=${t.code}`; }}>이 트랙의 사례 보기 <Icon name="arrow" size={15} /></a></div>
       </div>
     </section>

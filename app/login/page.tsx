@@ -35,7 +35,7 @@ export default function LoginPage() {
   return (
     <>
       <PubNav />
-      <div className="ed-hero" style={{ backgroundImage: 'url(/images/mentoring.jpg)', minHeight: 'calc(100vh - 63px)', alignItems: 'center' }}>
+      <div id="main" className="ed-hero" style={{ backgroundImage: 'url(/images/mentoring.jpg)', minHeight: 'calc(100vh - 63px)', alignItems: 'center' }}>
         <div className="pw grid grid-2" style={{ position: 'relative', alignItems: 'center', gap: 40, padding: '48px 24px' }}>
           <div>
             <div className="ed-kicker">Keep Mentor</div>

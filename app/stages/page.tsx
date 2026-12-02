@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/icons';
+import { LINKS, methodHref } from '@/lib/nav';
 import { PubFooter, PubNav, useOptionalMe } from '@/components/Public';
 import { StageGates } from '@/components/visuals';
 import { STAGES } from '@/lib/methodology';
@@ -15,6 +17,7 @@ export default function StagesPage() {
   return (
     <div className="pub">
       <PubNav me={me} />
+      <main id="main">
 
       <section className="ed-hero" style={{ backgroundImage: 'url(/images/city.jpg)', minHeight: 520 }}>
         <div className="pw">
@@ -22,8 +25,8 @@ export default function StagesPage() {
           <h1 className="serif" style={{ marginTop: 18 }}>우리 회사는 지금<br />어느 단계에 있을까.</h1>
           <p className="lead">스타트업의 단계는 업력이 아니라 증거로 정해집니다. 단계마다 답해야 할 질문과 다음 관문을 확인하고, 먼저 그 길을 지나간 기업의 선택을 단계별로 살펴보세요. 멘토링 1차 미팅 전에 읽어 오면 좋습니다.</p>
           <div className="ed-facts">
-            <div><strong>5단계</strong><span>아이디어부터 스케일업까지</span></div>
-            <div><strong>4개</strong><span>다음 단계로 가는 관문</span></div>
+            <div><strong>{STAGES.length}단계</strong><span>성장 단계 S0~S{STAGES.length - 1}</span></div>
+            <div><strong>{STAGES.length - 1}개</strong><span>다음 단계로 가는 관문</span></div>
             <div><strong>{JOURNEYS.length}곳</strong><span>선배 기업의 단계별 여정</span></div>
             <div><strong>{JOURNEYS.reduce((n, j) => n + j.sources.length, 0)}건</strong><span>공개 출처</span></div>
           </div>
@@ -34,7 +37,7 @@ export default function StagesPage() {
         <div className="pw">
           <div className="ed-kicker">Stage map</div>
           <h2 className="ed-h2 serif">단계마다 답해야 할 질문이 다릅니다</h2>
-          <p className="ed-intro">창업 5년차라도 반복 매출이 없으면 S2입니다. 다음 단계로 넘어가려면 마름모(관문)에 적힌 외부 증거가 있어야 합니다. 아래 기준은 SaaS 기준이며, 딥테크·바이오·B2G는 매출 대신 PoC·실증 선정 등을 증거로 봅니다.</p>
+          <p className="ed-intro">다음 단계로 넘어가려면 마름모(관문)에 적힌 외부 증거가 있어야 합니다. 판정 원칙은 방법론의 <Link href={methodHref('gates')}>단계 판정과 관문</Link> 섹션에 있습니다. 아래 기준은 SaaS 기준이며, 딥테크·바이오·B2G는 매출 대신 PoC·실증 선정 등을 증거로 봅니다.</p>
           <div className="card" style={{ borderRadius: 4 }}><StageGates industry="saas" /></div>
 
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 20, marginTop: 32 }}>
@@ -73,13 +76,14 @@ export default function StagesPage() {
             <li><span className="n">03</span><div><h4>질문 하나를 골라 옵니다</h4><p>사례 끝의 "우리 회사에 던질 질문" 중 하나를 골라 사전진단 이슈 칸에 적어 오면, 1차 미팅을 그 질문으로 시작합니다.</p></div></li>
           </ul>
           <div className="row" style={{ marginTop: 28, gap: 12 }}>
-            <Link href="/#stages" className="btn">단계 판정 기준 자세히 <Icon name="arrow" size={15} /></Link>
-            <Link href="/cases" className="btn">멘토링 사례집</Link>
+            <Link href={methodHref('gates')} className="btn">단계 판정 기준 자세히 <Icon name="arrow" size={15} /></Link>
+            <Link href={LINKS.cases.href} className="btn">{LINKS.cases.label} 🔒</Link>
           </div>
         </div>
       </section>
 
-      <PubFooter />
+      </main>
+      <PubFooter me={me} />
     </div>
   );
 }
@@ -162,13 +166,5 @@ function JourneySection({ j }: { j: Journey }) {
         <p className="xsmall muted" style={{ marginTop: 12 }}>{j.note}</p>
       </div>
     </section>
-  );
-}
-
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button onClick={onClick} style={{ padding: '5px 12px', borderRadius: 999, fontSize: 13, background: on ? 'var(--accent)' : 'var(--surface)', color: on ? '#fff' : 'var(--text)', borderColor: on ? 'var(--accent)' : 'var(--border-strong)' }}>
-      {children}
-    </button>
   );
 }

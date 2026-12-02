@@ -38,7 +38,7 @@ export default function SetupPage() {
   return (
     <div className="pub">
       <PubNav />
-      <div className="pw" style={{ maxWidth: 900, padding: '48px 24px' }}>
+      <div id="main" className="pw" style={{ maxWidth: 900, padding: '48px 24px' }}>
         <div className="ed-kicker">Setup</div>
         <h1 className="serif" style={{ fontSize: 34, margin: '12px 0' }}>저장소 연결 점검</h1>
         <p className="muted">Vercel 환경변수와 저장소 연결 상태를 확인하고, 처음 한 번 관리자를 등록합니다. 비밀값 자체는 화면에 표시하지 않습니다.</p>
