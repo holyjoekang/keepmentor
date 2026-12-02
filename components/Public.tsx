@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Logo } from './Logo';
 import { currentUser, type Me } from '@/lib/client';
-import { FOOTER_GROUPS, LINKS, PUBLIC_TOP, SITE, isCurrent, visible, type NavLink, type Viewer } from '@/lib/nav';
+import { FOOTER_GROUPS, LINKS, PUBLIC_ACCOUNT, PUBLIC_TOP, SITE, isCurrent, visible, type NavLink, type Viewer } from '@/lib/nav';
 
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '';
 
@@ -17,11 +17,11 @@ export function useOptionalMe() {
 
 const viewerOf = (me?: Me | null): Viewer => ({ loggedIn: !!me, admin: !!me?.is_admin });
 
-function NavItem({ link, pathname, className }: { link: NavLink; pathname: string; className?: string }) {
+function NavItem({ link, pathname, className, guest }: { link: NavLink; pathname: string; className?: string; guest: boolean }) {
   const on = isCurrent(link, pathname);
   return (
     <Link href={link.href} className={`${className ?? ''}${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined}>
-      {link.label}{link.locked && <span aria-label="열람 제한" title="로그인 또는 열람 코드 필요" style={{ marginLeft: 3, fontSize: '0.85em' }}>🔒</span>}
+      {link.label}{link.locked && guest && <span aria-label="열람 제한" title="로그인 또는 열람 코드 필요" style={{ marginLeft: 3, fontSize: '0.85em' }}>🔒</span>}
     </Link>
   );
 }
@@ -57,19 +57,19 @@ export function PubNav({ me }: { me?: Me | null }) {
         <div className="row" style={{ gap: 28 }}>
           <Link href="/" aria-label={`${SITE.name} 홈`}><Logo size={30} /></Link>
           <nav className="row hide-sm" style={{ gap: 22 }} aria-label="주 메뉴">
-            {PUBLIC_TOP.map((l) => <NavItem key={l.key} link={l} pathname={pathname} className="nl" />)}
+            {PUBLIC_TOP.map((l) => <NavItem key={l.key} link={l} pathname={pathname} className="nl" guest={!me} />)}
           </nav>
         </div>
         <div className="row" style={{ gap: 14 }}>
-          <NavItem link={account} pathname={pathname} className="nl strong" />
+          <NavItem link={account} pathname={pathname} className="nl strong" guest={!me} />
           <Link href={LINKS.contact.href} className="btn indigo">{LINKS.contact.label}</Link>
           <details className="mobile-menu" ref={ref}>
             <summary aria-label="사이트 메뉴 열기">메뉴 ☰</summary>
             <nav aria-label="모바일 메뉴" onClick={onLinkClick}>
-              {PUBLIC_TOP.map((l) => <NavItem key={l.key} link={l} pathname={pathname} />)}
+              {PUBLIC_TOP.map((l) => <NavItem key={l.key} link={l} pathname={pathname} guest={!me} />)}
               <hr />
-              {[LINKS.login, LINKS.home, LINKS.meetings].filter((l) => visible(l, v)).map((l) => <NavItem key={l.key} link={l} pathname={pathname} />)}
-              <NavItem link={LINKS.contact} pathname={pathname} />
+              {PUBLIC_ACCOUNT.filter((l) => visible(l, v)).map((l) => <NavItem key={l.key} link={l} pathname={pathname} guest={!me} />)}
+              <NavItem link={LINKS.contact} pathname={pathname} guest={!me} />
             </nav>
           </details>
         </div>
@@ -91,7 +91,7 @@ export function PubFooter({ me }: { me?: Me | null }) {
           {FOOTER_GROUPS.map((g) => (
             <div key={g.title}>
               <h5>{g.title}</h5>
-              {g.links.filter((l) => visible(l, v)).map((l) => <Link key={l.key} href={l.href}>{l.label}</Link>)}
+              {g.links.filter((l) => visible(l, v)).map((l) => <Link key={l.key} href={l.href}>{l.label}{l.locked && !me ? ' 🔒' : ''}</Link>)}
             </div>
           ))}
         </div>

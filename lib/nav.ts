@@ -9,7 +9,7 @@ export type NavLink = {
   label: string; // 메뉴에 보이는 이름. 같은 목적지는 어디서나 같은 이름을 쓴다
   href: string;
   auth?: Auth; // 기본값 any
-  locked?: boolean; // 로그인 또는 열람 코드가 필요한 페이지 (자물쇠 표시)
+  locked?: boolean; // 로그인 또는 열람 코드가 필요한 페이지 (비로그인일 때만 자물쇠 표시)
 };
 
 // 방법론 페이지(/) 안의 섹션 id. 페이지의 id=와 링크가 같은 상수를 쓴다.
@@ -37,16 +37,20 @@ export const LINKS = {
   login: { key: 'login', label: '로그인', href: '/login', auth: 'guest' },
   home: { key: 'home', label: '내 멘토링', href: '/home', auth: 'user' },
   meetings: { key: 'meetings', label: '멘토 회의', href: '/meetings', auth: 'user' },
-  guide: { key: 'guide', label: 'Claude 지침', href: '/guide', auth: 'user' },
+  guide: { key: 'guide', label: 'Claude 프로젝트 설정', href: '/guide', auth: 'user' },
   admin: { key: 'admin', label: '관리', href: '/admin', auth: 'admin' },
-  analytics: { key: 'analytics', label: '활동 분석', href: '/admin/analytics', auth: 'admin' },
+  analytics: { key: 'analytics', label: '방문·활동 분석', href: '/admin/analytics', auth: 'admin' },
 } satisfies Record<string, NavLink>;
 
 // 공개 상단 메뉴: 독립 페이지만. 방법론 페이지 안 섹션은 그 페이지의 섹션 메뉴가 맡는다.
 export const PUBLIC_TOP: NavLink[] = [LINKS.method, LINKS.stages, LINKS.cases, LINKS.mentorPath, LINKS.solutions, LINKS.about];
 
 // 앱(로그인 후) 상단바
-export const APP_TOP: NavLink[] = [LINKS.home, LINKS.meetings, LINKS.method, LINKS.cases, LINKS.guide];
+export const APP_TOP: NavLink[] = [LINKS.home, LINKS.meetings, LINKS.method, LINKS.stages, LINKS.cases, LINKS.guide];
+// 앱 모바일 메뉴 아래쪽에 덧붙이는 공개 페이지 (앱 상단바에 없는 것만)
+export const APP_MORE: NavLink[] = [LINKS.mentorPath, LINKS.solutions, LINKS.about];
+// 공개 모바일 메뉴의 계정 영역: 데스크톱 오른쪽과 같게 로그인 또는 내 멘토링 하나만
+export const PUBLIC_ACCOUNT: NavLink[] = [LINKS.login, LINKS.home];
 export const APP_ADMIN: NavLink[] = [LINKS.admin, LINKS.analytics];
 
 // 푸터: 상단 메뉴와 같은 이름을 쓰고 대상별로 묶는다

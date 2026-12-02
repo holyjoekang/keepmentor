@@ -551,9 +551,15 @@ input:focus, select:focus, textarea:focus { outline: 3px solid #0071e34d; outlin
 .mobile-menu nav a.on { font-weight: 700; color: var(--accent); }
 .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 100; background: #fff; padding: 8px 14px; border-radius: 8px; }
 .skip-link:focus { left: 12px; }
-/* 앱 상단바: 모바일 메뉴가 보이는 900px 이하에서는 데스크톱 링크를 숨겨 중복을 없앤다 */
-@media (max-width: 900px) { .topbar .hide-md { display: none; } }
-@media (min-width: 901px) { .topbar .mobile-menu { display: none; } }
+/* 앱 상단바: 항목이 많아(관리자 최대 8개) 1100px 이하에서는 메뉴 ☰ 하나로 접는다. 데스크톱 링크와 메뉴는 동시에 보이지 않는다 */
+@media (max-width: 1100px) {
+  .topbar .hide-md { display: none; }
+  .topbar .mobile-menu { display: block; position: relative; }
+  .topbar .mobile-menu summary { cursor: pointer; list-style: none; font-size: 13px; padding: 8px; }
+  .topbar .mobile-menu nav { position: absolute; right: 0; top: 42px; width: 220px; z-index: 40; background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 14px; box-shadow: var(--shadow-lg); }
+  .topbar .mobile-menu nav a { display: block; padding: 10px 14px; color: var(--text); }
+}
+@media (min-width: 1101px) { .topbar .mobile-menu { display: none; } }
 /* 공용 칩 버튼 (components/Chip.tsx) */
 .chip-btn { padding: 5px 12px; min-height: 34px; border-radius: 999px; font-size: 13px; background: var(--surface); color: var(--text); border-color: var(--border-strong); }
 .chip-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }

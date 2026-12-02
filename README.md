@@ -91,7 +91,7 @@ curl -X POST https://<your-app>.vercel.app/api/setup -H 'Content-Type: applicati
 
 ## Claude 프로젝트 연계
 
-1. 앱의 "Claude 프로젝트 지침" 화면(`/guide`)에 있는 텍스트를 Claude 프로젝트의 지침에 붙여 넣습니다.
+1. 앱의 "Claude 프로젝트 설정" 화면(`/guide`)에 있는 텍스트를 Claude 프로젝트의 지침에 붙여 넣습니다.
 2. 멘토링 건 → AI 작업함에서 작업 유형을 고르고 패킷을 만든 뒤 복사합니다. 작업 유형은 다섯 가지입니다.
    - J1 사전 브리핑
    - J2 회차 일지 정리

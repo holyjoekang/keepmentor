@@ -8,7 +8,7 @@ import { CONTENT_ORIGINS } from '@/lib/methodology';
 import { Icon } from './icons';
 import { Logo } from './Logo';
 import { useCloseOnNavigate } from './Public';
-import { APP_ADMIN, APP_TOP, LINKS, isCurrent, visible, type NavLink } from '@/lib/nav';
+import { APP_ADMIN, APP_MORE, APP_TOP, LINKS, isCurrent, visible, type NavLink } from '@/lib/nav';
 
 export function useMe() {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
@@ -54,7 +54,7 @@ export function TopBar({ me }: { me?: Me | null }) {
             {main.map((l) => item(l, ''))}
             {!!admin.length && <><hr />{admin.map((l) => item(l, ''))}</>}
             <hr />
-            {[LINKS.stages, LINKS.mentorPath, LINKS.solutions].map((l) => item(l, ''))}
+            {APP_MORE.map((l) => item(l, ''))}
           </nav>
         </details>
       </div>
