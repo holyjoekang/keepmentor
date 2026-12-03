@@ -487,6 +487,47 @@ export function createActions(store: Store, me: User) {
       await store.insert('Users', row);
       return { ...row, access_code: '••••' };
     },
+    async updateUser(id: string, p: Partial<User>) {
+      if (!isAdmin) fail('관리자만 사용자를 수정할 수 있습니다.');
+      const users = await store.list<User>('Users');
+      const target = users.find((u) => u.id === id);
+      if (!target) fail('사용자를 찾을 수 없습니다.');
+      req(p.email, '이메일'); req(p.name, '이름');
+      const oldEmail = target!.email.toLowerCase();
+      const newEmail = String(p.email).trim().toLowerCase();
+      const isSelf = target!.id === me.id || oldEmail === email;
+      if (newEmail !== oldEmail && users.some((u) => u.id !== id && u.email.toLowerCase() === newEmail)) fail('이미 등록된 이메일입니다.');
+      if (isSelf && newEmail !== oldEmail) fail('본인 이메일은 여기서 바꿀 수 없습니다. 다른 관리자에게 요청하세요.');
+      if (isSelf && !p.is_admin) fail('본인의 관리자 권한은 해제할 수 없습니다.');
+      const patch: Partial<User> = { email: newEmail, name: String(p.name).trim(), affiliation: String(p.affiliation ?? '').trim(), is_admin: !!p.is_admin };
+      // 접근 코드는 입력했을 때만 바꾼다 (목록에는 가려진 값만 내려가므로).
+      const code = String(p.access_code ?? '').trim();
+      if (code && code !== '••••') patch.access_code = code;
+      await store.update<User>('Users', id, patch);
+
+      // 이메일이 바뀌면 멘토링 건과 회의록의 참조도 함께 바꾼다.
+      if (newEmail !== oldEmail) {
+        const swap = (v?: string) => (String(v ?? '').trim().toLowerCase() === oldEmail ? newEmail : v);
+        const swapList = (list?: string[]) => (list ?? []).map((x) => swap(x) as string);
+        const has = (list?: string[]) => (list ?? []).some((x) => String(x).trim().toLowerCase() === oldEmail);
+        const isOld = (v?: string) => String(v ?? '').trim().toLowerCase() === oldEmail;
+        for (const e of await store.list<Engagement>('Engagements')) {
+          if (isOld(e.mentor_email) || isOld(e.recorder_email) || has(e.mentee_emails) || has(e.institution_emails)) {
+            await store.update<Engagement>('Engagements', e.id, {
+              mentor_email: swap(e.mentor_email) as string, recorder_email: e.recorder_email ? swap(e.recorder_email) : e.recorder_email,
+              mentee_emails: swapList(e.mentee_emails), institution_emails: swapList(e.institution_emails), updated_at: nowIso(),
+            });
+          }
+        }
+        for (const m of await store.list<MentorMeeting>('MentorMeetings')) {
+          if (isOld(m.owner_email) || has(m.share_emails)) {
+            await store.update<MentorMeeting>('MentorMeetings', m.id, { owner_email: swap(m.owner_email) as string, share_emails: swapList(m.share_emails) });
+          }
+        }
+      }
+      await audit('update_user', 'Users', id, newEmail !== oldEmail ? `${oldEmail} → ${newEmail}` : '');
+      return true;
+    },
   };
 }
 
