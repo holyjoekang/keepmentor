@@ -12,7 +12,9 @@ export default function AdminPage() {
   const [programs, setPrograms] = useState<Program[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [p, setP] = useState({ org_name: '', name: '', year: new Date().getFullYear(), session_count: 3, interval_weeks: 2 });
-  const [u, setU] = useState({ email: '', name: '', affiliation: '', access_code: '', is_admin: false });
+  const emptyUser = { email: '', name: '', affiliation: '', access_code: '', is_admin: false };
+  const [u, setU] = useState(emptyUser);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const prog = useAsync();
   const usr = useAsync();
 
@@ -51,18 +53,27 @@ export default function AdminPage() {
             <h2>사용자</h2>
             <p className="small muted">멘토·멘티 모두 여기서 등록하고 접근 코드를 전달합니다. 등록 후 아래 멘토링별 역할 배정에서 담당 건과 역할을 지정하세요.</p>
             <table>
-              <thead><tr><th>이름</th><th>이메일</th><th>소속</th></tr></thead>
-              <tbody>{users.map((x) => <tr key={x.id}><td>{x.name} {String(x.is_admin) === 'true' && <span className="badge">관리자</span>}</td><td className="small">{x.email}</td><td className="small">{x.affiliation}</td></tr>)}</tbody>
+              <thead><tr><th>이름</th><th>이메일</th><th>소속</th><th></th></tr></thead>
+              <tbody>{users.map((x) => <tr key={x.id} style={editingId === x.id ? { background: 'var(--soft, #f4f6fb)' } : undefined}><td>{x.name} {String(x.is_admin) === 'true' && <span className="badge">관리자</span>}</td><td className="small">{x.email}</td><td className="small">{x.affiliation}</td><td><button className="small" onClick={() => { setEditingId(x.id); setU({ email: x.email, name: x.name, affiliation: x.affiliation ?? '', access_code: '', is_admin: String(x.is_admin) === 'true' }); }}>수정</button></td></tr>)}</tbody>
             </table>
+            <h3 style={{ marginTop: 16 }}>{editingId ? '사용자 수정' : '새 사용자 등록'}</h3>
+            {editingId && <p className="small muted">이메일을 바꾸면 배정된 멘토링 건과 회의록 공유 대상도 함께 바뀝니다. 접근 코드는 바꿀 때만 입력하세요.</p>}
             <label>이름</label><input value={u.name} onChange={(e) => setU({ ...u, name: e.target.value })} />
             <label>이메일</label><input value={u.email} onChange={(e) => setU({ ...u, email: e.target.value })} />
             <label>소속</label><input value={u.affiliation} onChange={(e) => setU({ ...u, affiliation: e.target.value })} />
-            <label>접근 코드</label><input value={u.access_code} onChange={(e) => setU({ ...u, access_code: e.target.value })} />
+            <label>접근 코드</label><input value={u.access_code} placeholder={editingId ? '비워두면 기존 코드 유지' : ''} onChange={(e) => setU({ ...u, access_code: e.target.value })} />
             <div className="row" style={{ marginTop: 8 }}>
               <input type="checkbox" style={{ width: 'auto' }} checked={u.is_admin} onChange={(e) => setU({ ...u, is_admin: e.target.checked })} /> <span className="small">시스템 관리자 (사용자·프로그램·역할 배정 관리)</span>
             </div>
             <Status error={usr.error} ok={usr.ok} />
-            <button className="primary" style={{ marginTop: 8 }} disabled={usr.busy} onClick={() => usr.run(async () => { await call('createUser', u); setU({ email: '', name: '', affiliation: '', access_code: '', is_admin: false }); await load(); }, '등록했습니다.')}>사용자 등록</button>
+            {editingId ? (
+              <div className="row" style={{ marginTop: 8, gap: 8 }}>
+                <button className="primary" disabled={usr.busy} onClick={() => usr.run(async () => { await call('updateUser', editingId, u); setEditingId(null); setU(emptyUser); await load(); }, '수정했습니다.')}>저장</button>
+                <button disabled={usr.busy} onClick={() => { setEditingId(null); setU(emptyUser); }}>취소</button>
+              </div>
+            ) : (
+              <button className="primary" style={{ marginTop: 8 }} disabled={usr.busy} onClick={() => usr.run(async () => { await call('createUser', u); setU(emptyUser); await load(); }, '등록했습니다.')}>사용자 등록</button>
+            )}
           </div>
         </div>
         <EngagementRoles users={users} />
