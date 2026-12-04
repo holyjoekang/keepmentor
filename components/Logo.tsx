@@ -6,7 +6,7 @@ export function LogoMark({ size = 30, tile = true }: { size?: number; tile?: boo
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false" style={{ flexShrink: 0, display: 'block' }}>
       {tile && <rect width="48" height="48" rx="11" fill={KEEP.indigo} />}
       <path d="M12 40V22a12 12 0 0 1 24 0v18" fill="none" stroke={tile ? '#fff' : 'currentColor'} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M18 23h12a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-6l-5 4v-4h-1a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z" fill="none" stroke={KEEP.dawn} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M24 23v12M18 29h12" fill="none" stroke={KEEP.dawn} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
