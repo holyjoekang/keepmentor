@@ -1,4 +1,5 @@
 :root {
+  --keep-ui-font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "맑은 고딕", Arial, sans-serif;
   --bg: #F4F6FA; --surface: #ffffff; --surface-2: #f0f2f5; --border: #e3e6eb; --border-strong: #cfd4dc;
   --text: #121826; --text-2: #5b6474; --text-3: #8a93a3;
   --navy: #141A2E; --navy-2: #23306B;
@@ -15,7 +16,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
-body { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--keep-ui-font); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 h1, h2, h3, h4 { line-height: 1.3; margin: 0 0 8px; letter-spacing: -0.015em; }
@@ -406,7 +407,7 @@ pre.packet { white-space: pre-wrap; word-break: break-word; background: var(--su
  --radius: 24px; --radius-sm: 16px;
  --shadow: 0 4px 20px rgba(0,0,0,.025); --shadow-lg: 0 12px 32px rgba(0,0,0,.08);
 }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif; letter-spacing: -.015em; }
+body { font-family: var(--keep-ui-font); letter-spacing: -.015em; }
 .serif { font-family: inherit; }
 h1, h2, h3 { font-weight: 700; letter-spacing: -.035em; word-break: keep-all; overflow-wrap: anywhere; }
 h1 { font-size: clamp(30px, 4vw, 44px); }
