@@ -69,5 +69,20 @@ export function supabaseStore(url: string, key: string): Store & { check(): Prom
       if (!result) throw new Error(`${sheet}에서 기록을 찾을 수 없습니다.`);
       return result as T;
     },
+    async compareAndUpdate<T extends Row>(sheet: SheetName, id: string, expected: T, patch: Partial<T>): Promise<T | null> {
+      if (typeof expected.updated_at !== 'string' || typeof expected.ng_revision !== 'string') throw new Error('조건부 저장에 필요한 기록 버전이 없습니다.');
+      const query = new URLSearchParams({
+        id: `eq.${id}`, select: 'data',
+        'data->>updated_at': `eq.${expected.updated_at}`,
+        'data->>ng_revision': `eq.${expected.ng_revision}`,
+      });
+      const result: { data: T }[] = await request(`${table(sheet)}?${query}`, {
+        method: 'PATCH', headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ data: { ...expected, ...patch, id } }),
+      });
+      cache.delete(sheet);
+      if (result.length > 1) throw new Error('조건부 저장 결과를 확인할 수 없습니다.');
+      return result[0]?.data ?? null;
+    },
   };
 }

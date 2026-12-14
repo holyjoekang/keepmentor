@@ -5,6 +5,9 @@ export interface Store {
   list<T extends Row = Row>(sheet: SheetName): Promise<T[]>;
   insert<T extends Row>(sheet: SheetName, row: T): Promise<T>;
   update<T extends Row = Row>(sheet: SheetName, id: string, patch: Partial<T>): Promise<T>;
+  // Conditional update for consent-sensitive workflows. A stale reader must not
+  // reintroduce content after withdrawal or overwrite a concurrent role update.
+  compareAndUpdate?<T extends Row>(sheet: SheetName, id: string, expected: T, patch: Partial<T>): Promise<T | null>;
 }
 
 // ---- Apps Script 어댑터 (서버 전용) ----
@@ -48,6 +51,10 @@ export function gasStore(url: string, secret: string): Store {
     async update<T extends Row>(sheet: SheetName, id: string, patch: Partial<T>) {
       cache.delete(sheet);
       return (await call({ op: 'update', sheet, id, patch, headers: SHEETS[sheet] })) as T;
+    },
+    async compareAndUpdate<T extends Row>(sheet: SheetName, id: string, expected: T, patch: Partial<T>) {
+      cache.delete(sheet);
+      return (await call({ op: 'compare_update', sheet, id, patch, expected: { updated_at: expected.updated_at, ng_revision: expected.ng_revision }, headers: SHEETS[sheet] })) as T | null;
     },
   };
 }
@@ -96,6 +103,7 @@ export function localStore(): Store {
     },
     async insert<T extends Row>(sheet: SheetName, row: T) {
       const d = db();
+      if ((d[sheet] ?? []).some((existing) => existing.id === row.id)) throw new Error('같은 ID의 기록이 이미 존재합니다.');
       d[sheet] = [...(d[sheet] ?? []), row];
       writeDb(d);
       return row;
@@ -108,6 +116,15 @@ export function localStore(): Store {
       rows[i] = { ...rows[i], ...patch };
       writeDb(d);
       return rows[i] as T;
+    },
+    async compareAndUpdate<T extends Row>(sheet: SheetName, id: string, expected: T, patch: Partial<T>) {
+      const d = db();
+      const rows = d[sheet] ?? [];
+      const i = rows.findIndex((r) => r.id === id);
+      if (i < 0 || rows[i].updated_at !== expected.updated_at || rows[i].ng_revision !== expected.ng_revision) return null;
+      rows[i] = { ...rows[i], ...patch, id };
+      writeDb(d);
+      return structuredClone(rows[i]) as T;
     },
   };
 }

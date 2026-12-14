@@ -22,6 +22,11 @@ function doPost(e) {
       case 'list': result = list_(req.sheet); break;
       case 'insert': result = withLock_(function () { return insert_(req.sheet, req.row, req.headers); }); break;
       case 'update': result = withLock_(function () { return update_(req.sheet, req.id, req.patch, req.headers); }); break;
+      case 'compare_update': result = withLock_(function () {
+        var current = list_(req.sheet).filter(function (row) { return row.id === req.id; })[0];
+        if (!req.expected || !current || current.updated_at !== req.expected.updated_at || current.ng_revision !== req.expected.ng_revision) return null;
+        return update_(req.sheet, req.id, req.patch, req.headers);
+      }); break;
       default: return out_({ ok: false, error: 'unknown op' });
     }
     return out_({ ok: true, result: result });
@@ -118,6 +123,7 @@ function list_(name) {
 
 function insert_(name, row, wanted) {
   var sh = sheet_(name);
+  if (list_(name).some(function (existing) { return existing.id === row.id; })) throw new Error('같은 ID의 기록이 이미 존재합니다.');
   var hs = ensureHeaders_(sh, (wanted || []).concat(Object.keys(row)));
   var values = hs.map(function (h) { return encode_(row[h]); });
   var r = sh.getLastRow() + 1;

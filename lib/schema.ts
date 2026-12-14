@@ -17,6 +17,11 @@ export const SHEETS = {
     'mentor_biggest_change', 'mentee_biggest_change', 'final_report',
     'start_date', 'created_at', 'updated_at',
     'kind', 'mentor_name', 'recorder_email', 'institution_emails',
+    'ng_program', 'ng_intake', 'ng_match', 'ng_mentee_accepted_at', 'ng_mentor_accepted_at',
+    'ng_support_requested_at', 'ng_support_resolved_at', 'ng_reflection', 'ng_closed_at', 'ng_consent_version', 'ng_last_event', 'ng_revision', 'ng_generation',
+    'ng_session_1', 'ng_session_2', 'ng_session_3', 'ng_session_4',
+    'ng_feedback_1', 'ng_feedback_2', 'ng_feedback_3', 'ng_feedback_4',
+    'ng_checkin_baseline', 'ng_checkin_midpoint', 'ng_checkin_closing', 'ng_checkin_followup',
   ],
   Assessments: [
     'id', 'eng_id', 'round', 'rater', 'q_code', 'score_input', 'evidence_type', 'evidence_note',
@@ -70,7 +75,7 @@ export interface Engagement extends Row {
   mentor_biggest_change?: string; mentee_biggest_change?: string; final_report?: Record<string, unknown> | null;
   start_date?: string; created_at?: string; updated_at?: string;
   // kind 'received': 외부 멘토에게 받는 멘토링. recorder(멘티 본인)가 직접 기록한다.
-  kind?: 'given' | 'received'; mentor_name?: string; recorder_email?: string;
+  kind?: 'given' | 'received' | 'nextgen'; mentor_name?: string; recorder_email?: string;
   institution_emails?: string[];
 }
 export interface Assessment extends Row {

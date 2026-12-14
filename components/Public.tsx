@@ -35,7 +35,10 @@ export function useCloseOnNavigate() {
     const close = (e: Event) => {
       const el = ref.current;
       if (!el || !el.open) return;
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !el.contains(e.target as Node)) el.open = false;
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !el.contains(e.target as Node)) {
+        el.open = false;
+        if (e instanceof KeyboardEvent) el.querySelector('summary')?.focus();
+      }
     };
     document.addEventListener('click', close);
     document.addEventListener('keydown', close);

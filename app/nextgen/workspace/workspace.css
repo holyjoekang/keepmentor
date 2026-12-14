@@ -1,0 +1,160 @@
+.ng-workspace { color: #202b37; background: #f4f5f1; min-height: 100vh; font-size: 16px; }
+.ngw-wrap { width: min(1200px, 100%); margin: auto; padding: 26px 28px 50px; }
+.ngw-back { font-size: 14px; display: inline-flex; align-items: center; min-height: 44px; color: #4b5e58; }
+.ngw-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0 28px; }
+.ngw-heading h1 { font-size: clamp(28px, 3.3vw, 40px); letter-spacing: -.045em; margin: 9px 0 14px; }
+.ngw-heading p { color: #54635f; }
+.ngw-person { color: #26386e; font-weight: 750; text-align: right; flex-shrink: 0; }
+.ngw-person span { display: block; font-size: 12px; color: #66766e; font-weight: 400; }
+.ngw-banner { padding: 14px 18px; border: 1px solid #e9d5b6; border-radius: 10px; background: #fff8e9; color: #6b4b20; font-size: 14px; margin-bottom: 20px; }
+.ngw-banner strong { display: block; margin-bottom: 4px; }
+.ngw-card { padding: 28px; border: 1px solid #dde3dc; border-radius: 16px; background: #fff; margin-bottom: 20px; box-shadow: 0 3px 14px #20352904; min-width: 0; }
+.ngw-card h2 { font-size: 23px; letter-spacing: -.025em; margin: 7px 0 14px; }
+.ngw-card h3 { font-size: 17px; line-height: 1.5; margin-bottom: 10px; }
+.ngw-card p { line-height: 1.8; overflow-wrap: anywhere; }
+.ngw-fine { font-size: 13px; line-height: 1.75; color: #61706a; margin: 12px 0; }
+.ngw-muted { color: #63716a; font-size: 14px; }
+.ngw-empty { text-align: center; padding: 42px 26px; }
+.ngw-welcome { max-width: 700px; margin: 24px auto; padding: 38px; }
+.ngw-stepmark { display: block; font-size: 42px; font-weight: 800; color: #c6d5c6; }
+.ngw-welcome .btn { margin: 16px 0; }
+.ngw-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; border-bottom: 1px solid #d8e0d7; padding-bottom: 16px; }
+.ngw-tabs button { border: 1px solid transparent; background: transparent; color: #54635a; font-size: 15px; min-height: 44px; }
+.ngw-tabs button[aria-pressed="true"] { color: #fff; background: #23306b; }
+.ngw-tabs button span { font-size: 12px; padding: 1px 7px; border-radius: 7px; background: #ffffff22; }
+.ngw-start-row { display: flex; gap: 16px; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.ngw-start-row p { margin: 0; }
+.ngw-work-grid { display: grid; grid-template-columns: 235px minmax(0,1fr); gap: 24px; align-items: start; }
+.ngw-list { display: flex; flex-direction: column; gap: 12px; }
+.ngw-list button { min-width: 0; width: 100%; flex-direction: column; align-items: flex-start; padding: 18px; text-align: left; border-color: #d7dfd6; gap: 9px; background: #f9fbf7; }
+.ngw-list button[aria-pressed="true"] { border-color: #829a8e; background: #eaf0e7; box-shadow: inset 3px 0 0 #3e6c54; }
+.ngw-list button strong { font-size: 17px; }
+.ngw-list button > span:not(.ngw-status), .ngw-list small { color: #5c6d61; font-weight: 400; }
+.ngw-detail { min-width: 0; }
+.ngw-row { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ngw-status { display: inline-flex; padding: 4px 10px; font-size: 12px; color: #4c6354; background: #e9efe7; border-radius: 5px; font-weight: 650; }
+.ngw-status-proposed, .ngw-status-rematch { color: #815318; background: #fff1d9; }
+.ngw-status-active { color: #25533d; background: #dff0e4; }
+.ngw-status-withdrawn, .ngw-status-closed { background: #eef0f3; color: #596371; }
+.ngw-goal { margin: 20px 0; padding: 18px 22px; font-size: 18px; color: #243964; background: #f3f5fa; border-left: 3px solid #e2a754; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ngw-match { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 18px 0; }
+.ngw-match > div { min-width: 90px; max-width: 100%; }
+.ngw-match dt { color: #708076; font-size: 12px; }
+.ngw-match dd { margin: 2px 0; font-size: 14px; overflow-wrap: anywhere; }
+.ngw-proposal { padding: 22px; border: 1px solid #e6d9bf; background: #fffaf0; border-radius: 10px; margin-top: 20px; }
+.ngw-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+.ng-workspace button, .ng-workspace .btn { min-height: 44px; white-space: normal; font-size: 14px; }
+.ng-workspace button:focus-visible, .ng-workspace a:focus-visible, .ng-workspace summary:focus-visible { outline: 3px solid #f2a541; outline-offset: 3px; }
+.ngw-quiet { color: #667168; background: transparent; border-color: transparent; }
+.ngw-dangerbox { background: #fff3ef; color: #6f3024; padding: 20px; margin-top: 16px; border: 1px solid #e9c7bd; border-radius: 10px; }
+.ngw-progress { list-style: none; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; padding: 0; margin: 26px 0; }
+.ngw-progress li { display: flex; flex-direction: column; gap: 7px; border-top: 3px solid #e0e6dd; padding-top: 12px; font-size: 14px; }
+.ngw-progress li.complete { border-color: #498064; }
+.ngw-progress li > span { color: #6e7b70; }
+.ngw-progress li.complete > span { color: #36634a; font-weight: 800; }
+.ngw-progress li small { color: #718074; }
+.ngw-session { padding: 24px 0; border-top: 1px solid #e2e7df; }
+.ngw-preline { white-space: pre-wrap; }
+.ngw-actionline { padding: 12px 16px; background: #f1f5ee; border-radius: 8px; font-size: 15px; }
+.ngw-actionline strong { display: block; color: #45694f; font-size: 12px; margin-bottom: 4px; }
+.ngw-form { margin-top: 20px; }
+.ngw-form label { font-size: 14px; color: #36463e; margin-top: 18px; }
+.ngw-form label span { display: block; font-size: 12px; color: #6f7a73; font-weight: 400; }
+.ngw-form textarea, .ngw-form input, .ngw-form select { font-size: 16px; background: #fdfefd; border-color: #ccd6cb; border-radius: 8px; line-height: 1.6; }
+.ngw-form textarea { min-height: 108px; }
+.ngw-form select { min-height: 46px; }
+.ngw-form > button, .ngw-form > .ngw-actions { margin-top: 24px; }
+.ngw-form fieldset { padding: 0; border: 0; margin: 0 0 16px; }
+.ngw-form legend { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+.ngw-topic-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.ngw-topic-choices label { display: flex; align-items: center; gap: 7px; margin: 0; min-height: 54px; padding: 11px; border: 1px solid #d8e0d5; border-radius: 8px; cursor: pointer; }
+.ngw-topic-choices label.chosen { background: #edf2e9; border-color: #6b876e; }
+.ngw-topic-choices input, .ngw-checkbox input { width: 18px; height: 18px; flex: 0 0 18px; accent-color: #3c694c; }
+.ngw-checkbox { display: flex !important; align-items: flex-start; gap: 10px; line-height: 1.75; font-weight: 400; min-height: 44px; }
+.ngw-checkbox input { margin-top: 4px; }
+.ngw-two { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; }
+.ngw-two > div { min-width: 0; }
+.ngw-prompt { padding: 16px 18px; background: #f1f5ed; border: 1px solid #e0e6d8; border-radius: 8px; color: #4d644f; margin: 18px 0; font-size: 14px; line-height: 1.8; }
+.ngw-prompt p { margin: 5px 0 0; }
+.ngw-disclosure { padding: 16px 0; border-top: 1px solid #e2e7dd; margin-top: 18px; }
+.ngw-disclosure summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: #3a5742; font-weight: 700; font-size: 14px; }
+.ngw-disclosure summary::before { content: '+'; display: inline-block; width: 24px; font-size: 22px; font-weight: 400; }
+.ngw-disclosure[open] summary::before { content: '−'; }
+.ngw-disclosure p { font-size: 14px; }
+.ngw-questions { padding-left: 23px; color: #4e6152; line-height: 1.9; }
+.ngw-questions li { padding: 5px 0; }
+.ngw-session-flow { padding-left: 24px; }
+.ngw-session-flow li { margin: 16px 0; }
+.ngw-session-flow strong { color: #34476c; font-size: 14px; }
+.ngw-session-flow small { color: #637464; }
+.ngw-rating { display: grid; grid-template-columns: minmax(0,1fr) 185px; gap: 16px; align-items: center; margin: 16px 0; }
+.ngw-rating label { margin: 0; font-weight: 500; }
+.ngw-rating select { font-size: 14px; }
+.ngw-phase-buttons { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin: 22px 0; }
+.ngw-phase-buttons button { flex-direction: column; align-items: flex-start; padding: 12px; font-size: 14px; text-align: left; }
+.ngw-phase-buttons small { color: #718071; font-size: 11px; font-weight: 400; }
+.ngw-phase-buttons button span { color: #3f6e51; font-size: 11px; }
+.ngw-phase-buttons button[aria-pressed="true"] { background: #eaf1e5; border-color: #829c7c; }
+.ngw-comparison { margin-top: 32px; }
+.ngw-table-scroll { overflow-x: auto; }
+.ngw-table-scroll table { min-width: 360px; font-size: 14px; }
+.ngw-table-scroll th { color: #53614e; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.ngw-table-scroll caption { text-align: left; font-size: 12px; color: #6d7967; margin: 8px 0; }
+.ngw-table-scroll td { font-variant-numeric: tabular-nums; }
+.ngw-assignment { padding: 24px 0; border-top: 1px solid #e3e8df; margin-top: 20px; }
+.ngw-assignment > .ngw-form { padding: 18px 22px; background: #f6f8f2; border-radius: 10px; }
+.ngw-support { display: flex; gap: 16px; align-items: center; padding: 16px; background: #fff4dd; border-radius: 10px; }
+.ngw-support button { flex-shrink: 0; }
+.ngw-support p { margin: 0; font-size: 13px; }
+.ngw-operator-principles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.ngw-operator-principles span { padding: 7px 13px; font-size: 12px; border-radius: 6px; background: #eef3ea; color: #55704e; }
+.ngw-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; padding: 18px 0 30px; }
+.ngw-metrics > div { border-left: 3px solid #a9bd9f; padding: 5px 16px; }
+.ngw-metrics strong { font-size: 32px; display: block; }
+.ngw-metrics span { font-size: 13px; color: #65765f; }
+.ngw-metric-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #e8ede4; padding: 12px 0; font-size: 14px; }
+.ngw-metric-line strong { color: #385b3e; }
+.ngw-textlink { display: inline-flex; min-height: 44px; align-items: center; font-weight: 650; font-size: 14px; }
+.ngw-error, .ngw-success { padding: 14px 18px; border-radius: 8px; font-size: 14px; margin: 0 0 20px; }
+.ngw-error { background: #fff0eb; color: #883d2c; border: 1px solid #ebc4ba; }
+.ngw-success { background: #e9f2e7; color: #355d3b; border: 1px solid #c9ddc4; }
+.ngw-footer { color: #64705e; margin-top: 40px; font-size: 13px; padding-top: 20px; border-top: 1px solid #dce3d7; }
+.ngw-footer a { margin-left: 10px; }
+@media(max-width:900px) {
+ .ngw-work-grid { grid-template-columns: 1fr; }
+ .ngw-list { flex-direction: row; overflow-x: auto; padding-bottom: 8px; }
+ .ngw-list button { min-width: 210px; max-width: 290px; }
+ .ngw-heading { gap: 14px; }
+ .ngw-card { padding: 24px; }
+}
+@media(max-width:600px) {
+ .ngw-wrap { padding: 12px 16px 30px; }
+ .ngw-heading { align-items: flex-start; flex-direction: column; padding: 18px 0; }
+ .ngw-person { text-align: left; font-size: 14px; }
+ .ngw-person span { display: inline; margin-left: 8px; }
+ .ngw-card { padding: 21px 18px; border-radius: 12px; }
+ .ngw-card h2 { font-size: 21px; }
+ .ngw-tabs { gap: 4px; }
+ .ngw-tabs button { font-size: 13px; padding: 9px 10px; }
+ .ngw-start-row { align-items: flex-start; flex-direction: column; }
+ .ngw-two { grid-template-columns: 1fr; gap: 0; }
+ .ngw-topic-choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .ngw-topic-choices label { font-size: 13px; }
+ .ngw-progress { gap: 6px; }
+ .ngw-progress li { font-size: 12px; }
+ .ngw-rating { grid-template-columns: 1fr; gap: 7px; }
+ .ngw-rating select { font-size: 16px; }
+ .ngw-phase-buttons { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .ngw-proposal { padding: 16px; }
+ .ngw-goal { padding: 15px; font-size: 17px; }
+ .ngw-assignment > .ngw-form { padding: 15px; }
+ .ngw-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 20px; }
+ .ngw-support { flex-direction: column; align-items: flex-start; }
+ .ngw-support button { width: 100%; justify-content: center; }
+}
+@media print {
+ .ngw-wrap { width: 100%; padding: 0; }
+ .ngw-list,.ngw-tabs,.ngw-start-row,.ngw-footer,.ngw-banner,.ngw-form,.ngw-back { display: none; }
+ .ngw-work-grid { display: block; }
+ .ngw-card { break-inside: avoid; box-shadow: none; }
+}

@@ -7,7 +7,7 @@ async function checkLayout(page) {
   assert(metrics[2].includes('Malgun Gothic'), 'Keep family UI font is missing');
 }
 async function run() {
-  const browser = await chromium.launch({channel:'chrome'});
+  const browser = await chromium.launch(process.env.NEXTGEN_QA_CHROME ? {executablePath:process.env.NEXTGEN_QA_CHROME} : {channel:'chrome'});
   try {
     const page = await browser.newPage({serviceWorkers:'block'});
     await page.route('**/*',route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
