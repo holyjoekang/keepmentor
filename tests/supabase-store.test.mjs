@@ -71,3 +71,29 @@ test('rejects unsafe endpoints', () => {
     assert.throws(() => supabaseStore(url, 'key'), /HTTPS/);
   }
 });
+
+test('consent-sensitive conditional update checks both row version fields and returns null on conflict', async () => {
+  const expected = { id: 'NG-test', updated_at: '2026-12-14T01:00:00.000Z', ng_revision: 'v1', private_value: 'retained', status: 'active' };
+  let conflict = false;
+  globalThis.fetch = async (url, init) => {
+    const u = new URL(url);
+    assert.equal(u.pathname, '/rest/v1/km_engagements');
+    assert.equal(u.searchParams.get('id'), 'eq.NG-test');
+    assert.equal(u.searchParams.get('data->>updated_at'), `eq.${expected.updated_at}`);
+    assert.equal(u.searchParams.get('data->>ng_revision'), 'eq.v1');
+    assert.equal(init.method, 'PATCH');
+    assert.equal(init.headers.Prefer, 'return=representation');
+    const body = JSON.parse(init.body);
+    assert.equal(body.data.id, 'NG-test');
+    assert.equal(body.data.ng_revision, 'v2');
+    assert.equal(body.data.private_value, '');
+    return json(conflict ? [] : [{ data: body.data }]);
+  };
+  const store = supabaseStore('https://project.supabase.co', 'test-key');
+  const change = { id: 'attempted-new-id', private_value: '', ng_revision: 'v2', status: 'withdrawn' };
+  const saved = await store.compareAndUpdate('Engagements', expected.id, expected, change);
+  assert.equal(saved.status, 'withdrawn');
+  conflict = true;
+  assert.equal(await store.compareAndUpdate('Engagements', expected.id, expected, change), null);
+  await assert.rejects(store.compareAndUpdate('Engagements', expected.id, { ...expected, ng_revision: undefined }, change), /버전/);
+});

@@ -31,6 +31,8 @@ export const LINKS = {
   stages: { key: 'stages', label: '성장 단계', href: '/stages' },
   cases: { key: 'cases', label: '사례집', href: '/cases', locked: true },
   mentorPath: { key: 'mentorPath', label: '멘토 되기', href: '/mentor-path' },
+  nextgen: { key: 'nextgen', label: '다음세대 멘토링', href: '/nextgen' },
+  nextgenWorkspace: { key: 'nextgenWorkspace', label: '나의 동행', href: '/nextgen/workspace', auth: 'user' },
   solutions: { key: 'solutions', label: '도입 안내', href: '/solutions' },
   about: { key: 'about', label: '소개', href: '/about' },
   contact: { key: 'contact', label: '도입 문의', href: '/solutions#contact' },
@@ -43,12 +45,12 @@ export const LINKS = {
 } satisfies Record<string, NavLink>;
 
 // 공개 상단 메뉴: 독립 페이지만. 방법론 페이지 안 섹션은 그 페이지의 섹션 메뉴가 맡는다.
-export const PUBLIC_TOP: NavLink[] = [LINKS.method, LINKS.stages, LINKS.cases, LINKS.mentorPath, LINKS.solutions, LINKS.about];
+export const PUBLIC_TOP: NavLink[] = [LINKS.method, LINKS.nextgen, LINKS.stages, LINKS.cases, LINKS.mentorPath, LINKS.solutions, LINKS.about];
 
 // 앱(로그인 후) 상단바
-export const APP_TOP: NavLink[] = [LINKS.home, LINKS.meetings, LINKS.method, LINKS.stages, LINKS.cases, LINKS.guide];
+export const APP_TOP: NavLink[] = [LINKS.home, LINKS.nextgenWorkspace, LINKS.meetings, LINKS.method, LINKS.stages, LINKS.cases, LINKS.guide];
 // 앱 모바일 메뉴 아래쪽에 덧붙이는 공개 페이지 (앱 상단바에 없는 것만)
-export const APP_MORE: NavLink[] = [LINKS.mentorPath, LINKS.solutions, LINKS.about];
+export const APP_MORE: NavLink[] = [LINKS.nextgen, LINKS.mentorPath, LINKS.solutions, LINKS.about];
 // 공개 모바일 메뉴의 계정 영역: 데스크톱 오른쪽과 같게 로그인 또는 내 멘토링 하나만
 export const PUBLIC_ACCOUNT: NavLink[] = [LINKS.login, LINKS.home];
 export const APP_ADMIN: NavLink[] = [LINKS.admin, LINKS.analytics];
@@ -65,7 +67,7 @@ export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
       { key: 'm-fnd', label: '근거', href: methodHref('foundations') },
     ],
   },
-  { title: '대상별 안내', links: [LINKS.stages, LINKS.mentorPath, LINKS.cases] },
+  { title: '대상별 안내', links: [LINKS.nextgen, LINKS.stages, LINKS.mentorPath, LINKS.cases] },
   {
     title: '기관 도입',
     links: [
@@ -98,5 +100,5 @@ export function isCurrent(link: NavLink, pathname: string) {
 
 export const SITE = {
   name: 'Keep Mentor',
-  tagline: '사람이 먼저 쓰고 AI는 보완하는 스타트업 멘토링 방법론과 운영 도구',
+  tagline: '사람의 경험을 체계적인 동행으로 잇는 스타트업·다음세대 멘토링',
 };

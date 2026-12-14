@@ -10,6 +10,8 @@ import {
   type MentorMeeting, type PanelRun, type Program, type Session, type User,
 } from './schema';
 import type { Store } from './store';
+import { createNextGenActions } from './nextgen-actions';
+import { isNextGen } from './nextgen';
 
 export class ActionError extends Error {}
 const fail = (msg: string): never => {
@@ -38,6 +40,7 @@ export function createActions(store: Store, me: User) {
   const isRecorder = (e: Engagement) => e.kind === 'received' && (e.recorder_email ?? '').toLowerCase() === email;
 
   function roleIn(e: Engagement): 'mentor' | 'mentee' | 'admin' | null {
+    if (isNextGen(e)) return null;
     if (isRecorder(e)) return 'mentee';
     if (e.mentor_email?.toLowerCase() === email) return 'mentor';
     if ((e.mentee_emails ?? []).map((x) => x.toLowerCase()).includes(email)) return 'mentee';
@@ -48,6 +51,7 @@ export function createActions(store: Store, me: User) {
   async function loadEng(engId: string, allowed: ('mentor' | 'mentee' | 'admin')[]) {
     const e = (await store.list<Engagement>('Engagements')).find((x) => x.id === engId);
     if (!e) fail('멘토링 건을 찾을 수 없습니다.');
+    if (isNextGen(e!)) fail('다음세대 멘토링은 전용 화면에서 확인하세요.');
     const role = roleIn(e!);
     if (!role || (!allowed.includes(role) && !(isRecorder(e!) && allowed.includes('mentor')))) fail('이 작업을 할 권한이 없습니다.');
     return { e: e!, role: role! };
@@ -86,6 +90,7 @@ export function createActions(store: Store, me: User) {
   }
 
   return {
+    ...createNextGenActions(store, me),
     async me() {
       return { email: me.email, name: me.name, is_admin: isAdmin };
     },
@@ -198,6 +203,7 @@ export function createActions(store: Store, me: User) {
         return store.update<Engagement>('Engagements', engId, { mentee_biggest_change: patch.mentee_biggest_change, updated_at: nowIso() });
       }
       const p: Partial<Engagement> = { ...patch };
+      for (const key of Object.keys(p)) if (key.startsWith('ng_')) delete p[key];
       delete p.id; delete p.mentor_email; delete p.mentee_emails; delete p.institution_emails; delete p.company_id; delete p.program_id; delete p.kind; delete p.recorder_email; if (!isRecorder(e)) delete p.mentee_biggest_change;
       if (p.stage && p.stage !== e.stage) {
         // 사람 점검 지점: 단계 전환 근거는 멘토가 직접 쓴다
@@ -376,7 +382,7 @@ export function createActions(store: Store, me: User) {
     // 회의 연결용 목록: 관리자는 전체, 일반 사용자는 배정된 건의 기본 정보만 제공한다.
     async linkableEngagements() {
       const [engs, companies] = await Promise.all([store.list<Engagement>('Engagements'), store.list<Company>('Companies')]);
-      return engs.filter((e) => isAdmin || roleIn(e)).map((e) => ({
+      return engs.filter((e) => !isNextGen(e) && (isAdmin || roleIn(e))).map((e) => ({
         id: e.id, company_id: e.company_id, company: companies.find((c) => c.id === e.company_id)?.name ?? '(기업 미상)',
         kind: e.kind ?? 'given', mentor_name: e.mentor_name ?? '', role: roleIn(e),
         can_record: roleIn(e) === 'mentor' || isRecorder(e),
@@ -397,7 +403,7 @@ export function createActions(store: Store, me: User) {
       const share = (m.share_emails ?? []).map((x) => String(x).trim().toLowerCase()).filter(Boolean);
       // 관리자는 전체 건에 회의를 연결할 수 있고, 일반 사용자는 배정된 건만 연결한다.
       const engs = await store.list<Engagement>('Engagements');
-      const linked = Array.from(new Set((m.linked_eng_ids ?? []).filter((id) => { const e = engs.find((x) => x.id === id); return !!e && (isAdmin || !!roleIn(e)); })));
+      const linked = Array.from(new Set((m.linked_eng_ids ?? []).filter((id) => { const e = engs.find((x) => x.id === id); return !!e && !isNextGen(e) && (isAdmin || !!roleIn(e)); })));
       m = { ...m, linked_eng_ids: linked };
       if (m.id) {
         const prev = (await store.list<MentorMeeting>('MentorMeetings')).find((x) => x.id === m.id);
@@ -446,7 +452,7 @@ export function createActions(store: Store, me: User) {
     async engagementAssignments() {
       if (!isAdmin) fail('관리자만 역할을 배정할 수 있습니다.');
       const [engagements, companies] = await Promise.all([store.list<Engagement>('Engagements'), store.list<Company>('Companies')]);
-      return engagements.map((e) => ({
+      return engagements.filter((e) => !isNextGen(e)).map((e) => ({
         id: e.id, company: companies.find((c) => c.id === e.company_id)?.name ?? '(기업 미상)',
         mentor_email: e.mentor_email, mentee_emails: e.mentee_emails ?? [], institution_emails: e.institution_emails ?? [],
         kind: e.kind ?? 'given', recorder_email: e.recorder_email ?? '',
@@ -456,6 +462,7 @@ export function createActions(store: Store, me: User) {
       if (!isAdmin) fail('관리자만 역할을 배정할 수 있습니다.');
       const engagement = (await store.list<Engagement>('Engagements')).find((e) => e.id === engId);
       if (!engagement) fail('멘토링 건을 찾을 수 없습니다.');
+      if (isNextGen(engagement!)) fail('다음세대 멘토링은 전용 화면에서 매칭하세요.');
       const normalize = (value: unknown) => String(value ?? '').trim().toLowerCase();
       const list = (value: unknown): string[] => {
         if (!Array.isArray(value)) fail('역할별 이메일 목록을 확인하세요.');

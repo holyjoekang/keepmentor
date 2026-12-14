@@ -18,15 +18,18 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  // Only known internal destinations are accepted; never redirect to a supplied URL.
+  const destination = () => new URLSearchParams(window.location.search).get('next') === '/nextgen/workspace' ? '/nextgen/workspace' : '/home';
+
   useEffect(() => {
-    currentUser().then((u) => u && router.replace('/home'));
+    currentUser().then((u) => u && router.replace(destination()));
   }, [router]);
 
   async function go(e?: string) {
     setError(null);
     try {
       await login(e ?? email, code);
-      router.replace('/home');
+      router.replace(destination());
     } catch (err) {
       setError((err as Error).message);
     }

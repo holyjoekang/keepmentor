@@ -1,15 +1,18 @@
 import { after, NextRequest, NextResponse } from 'next/server';
-import { context, record } from '@/lib/activity-server';
+import { context, record, sameOrigin } from '@/lib/activity-server';
 import { cookies } from 'next/headers';
 import { ActionError, createActions, type ActionName } from '@/lib/actions';
 import { serverStore } from '@/lib/server-store';
 import { COOKIE, verify } from '@/lib/session';
 import { blocksWrite } from '@/lib/maintenance';
 import type { User } from '@/lib/schema';
+import { NextGenError } from '@/lib/nextgen';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  if (!sameOrigin(req)) return NextResponse.json({ ok: false, error: '같은 사이트에서 요청해 주세요.' }, { status: 403 });
+  if (!req.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return NextResponse.json({ ok: false, error: 'JSON 요청이 필요합니다.' }, { status: 415 });
   const c=context(req), start=Date.now();let operation='unknown';
   const log=(status:number)=>{if(operation==='me')return;after(()=>record(c,status===200?'api_success':'api_failure',{path:(()=>{try{return new URL(req.headers.get('referer')||req.url).pathname;}catch{return '/other';}})(),action:operation,status,duration:Date.now()-start}));};
   try {
@@ -29,7 +32,7 @@ export async function POST(req: NextRequest) {
     log(200);
     return NextResponse.json({ ok: true, result });
   } catch (e) {
-    const status = e instanceof ActionError ? 400 : 500;
+    const status = e instanceof ActionError || e instanceof NextGenError ? 400 : 500;
     log(status);
     return NextResponse.json({ ok: false, error: (e as Error).message }, { status });
   }

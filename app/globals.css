@@ -561,6 +561,37 @@ input:focus, select:focus, textarea:focus { outline: 3px solid #0071e34d; outlin
   .topbar .mobile-menu nav a { display: block; padding: 10px 14px; color: var(--text); }
 }
 @media (min-width: 1101px) { .topbar .mobile-menu { display: none; } }
+
+/* Keep family compact navigation: shared by public and signed-in pages. */
+.nextgen-home-link { max-width: 1120px; margin: 28px auto; padding: 26px 28px; display: flex; align-items: center; justify-content: space-between; gap: 22px; background: #eff3e9; border: 1px solid #dce5d4; border-radius: 12px; }
+.nextgen-home-link h2 { margin: 8px 0; font-size: 23px; color: #243363; }
+.nextgen-home-link p { font-size: 15px; color: #53604f; margin: 0; }
+.nextgen-home-link .btn { flex-shrink: 0; min-height: 44px; }
+.nextgen-dashboard-link { display: flex; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid #d7e2d0; border-radius: 12px; background: #f0f5ec; color: #36543a; padding: 16px 20px; margin: 18px 0; font-size: 14px; }
+.nextgen-dashboard-link strong { font-size: 16px; }
+@media (max-width:1100px) {
+ .pub-nav .hide-sm { display: none; }
+ .pub-nav .mobile-menu { display: block; position: relative; }
+ .pub-nav .mobile-menu summary, .topbar .mobile-menu summary { display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 8px; font-size: 14px; cursor: pointer; list-style: none; }
+ .pub-nav .mobile-menu nav, .topbar .mobile-menu nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); position: absolute; top: calc(100% + 8px); right: 0; width: min(340px,calc(100vw - 32px)); max-height: min(300px,45vh); max-height: min(300px,45dvh); overflow-y: auto; overscroll-behavior: contain; padding: 6px 12px; gap: 0 6px; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); z-index: 50; }
+ .pub-nav .mobile-menu nav a, .topbar .mobile-menu nav a { display: flex; align-items: center; min-height: 44px; padding: 7px 8px; font-size: 14px; white-space: normal; overflow-wrap: anywhere; color: var(--text); }
+ .mobile-menu nav hr { grid-column: 1 / -1; width: 100%; }
+ .mobile-menu summary:focus-visible, .mobile-menu nav a:focus-visible { outline: 3px solid #F2A541; outline-offset: 1px; }
+}
+@media (max-width:700px) {
+ .nextgen-home-link { margin: 20px 16px; padding: 23px 20px; flex-direction: column; align-items: flex-start; }
+ .nextgen-home-link h2 { font-size: 21px; }
+}
+@media (max-width:640px) {
+ .topbar { padding: 8px 12px; min-height: 60px; gap: 6px; flex-wrap: nowrap; }
+ .topbar > .row { flex-wrap: nowrap; gap: 6px !important; }
+ .topbar > .row:first-child { min-width: 0; flex: 1; }
+ .topbar > .row:first-child > .badge { display: none; }
+ .topbar > .row:last-child { flex-shrink: 0; }
+ .topbar .brand [role="img"] > svg:first-child { width: 25px; height: 25px; }
+ .topbar .brand [role="img"] > svg:last-child { width: 108px; height: 22px; }
+ .topbar > .row > button { min-height: 44px; padding: 7px 9px; font-size: 12px; }
+}
 /* 공용 칩 버튼 (components/Chip.tsx) */
 .chip-btn { padding: 5px 12px; min-height: 34px; border-radius: 999px; font-size: 13px; background: var(--surface); color: var(--text); border-color: var(--border-strong); }
 .chip-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }

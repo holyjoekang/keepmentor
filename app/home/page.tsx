@@ -60,6 +60,8 @@ export default function HomePage() {
           </div>
         </div>
 
+        <Link href="/nextgen/workspace" className="nextgen-dashboard-link"><span><strong>다음세대 멘토링 · 나의 동행</strong><br />신청, 멘토 연결, 만남 기록과 피드백을 한곳에서 이어가세요.</span><span aria-hidden="true">→</span></Link>
+
         <div className="grid grid-4" style={{ margin: '18px 0' }}>
           {stats.map((s) => (
             <div key={s.label} className="stat">

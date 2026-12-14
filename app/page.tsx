@@ -32,6 +32,11 @@ export default function MethodPage() {
       </section>
       <div className="home-art"><MentoringArt /></div>
 
+      <section className="nextgen-home-link" aria-label="다음세대 멘토링 특별 세션">
+        <div><span className="eyebrow">특별 세션 · SaGA 다음세대선교그룹</span><h2>취업부터 삶의 방향까지, 다음세대 멘토링</h2><p>청년의 질문에서 시작해 목표, 만남, 작은 실천과 피드백으로 이어지는 8주 동행을 만나보세요.</p></div>
+        <Link href="/nextgen" className="btn primary">특별 세션 살펴보기 →</Link>
+      </section>
+
       <nav className="sticky-nav" style={{ top: 63 }}>
         <div className="wrap row" style={{ padding: '0 16px' }}>
           <a href={`#${METHOD_ANCHORS.flow}`}>진행 절차</a>
