@@ -27,3 +27,14 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/keep-ui/node_modules" node scripts/qa-family-ui.cjs
           NODE_PATH="$RUNNER_TEMP/keep-ui/node_modules" NEXTGEN_QA_DIR="$RUNNER_TEMP/nextgen-ui" node scripts/qa-nextgen-ui.cjs
           NODE_PATH="$RUNNER_TEMP/keep-ui/node_modules" node scripts/qa-nextgen-flow.cjs
+      - name: Test Christmas landing scenes
+        if: ${{ !cancelled() }}
+        run: NODE_PATH="$RUNNER_TEMP/keep-ui/node_modules" node scripts/qa-holiday-ui.cjs
+      - name: Save Christmas landing screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: keepmentor-christmas-ui
+          path: artifacts/holiday-ui/
+          if-no-files-found: warn
+          retention-days: 7

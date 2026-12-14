@@ -1,0 +1,83 @@
+.mentor-holiday {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #faf8f1;
+  color: #173e34;
+  border-bottom: 1px solid #e5e7dc;
+}
+.mentor-holiday::before {
+  content: '';
+  position: absolute;
+  width: 540px;
+  height: 540px;
+  right: -160px;
+  top: -320px;
+  border: 1px solid #c5cbbf;
+  border-radius: 50%;
+  opacity: .42;
+  pointer-events: none;
+}
+.mentor-holiday-inner {
+  width: min(1248px, 100%);
+  margin: 0 auto;
+  padding: 48px 32px 40px;
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  align-items: center;
+  gap: 34px;
+}
+.mentor-holiday-inner > * { min-width: 0; }
+.mentor-holiday-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .15em;
+  color: #895f32;
+}
+.mentor-holiday-kicker span { color: #9e3f43; font-size: 22px; line-height: 1; }
+.mentor-holiday h1 {
+  margin: 24px 0 20px;
+  font-family: inherit;
+  font-size: clamp(36px, 4.6vw, 62px);
+  font-weight: 750;
+  line-height: 1.22;
+  letter-spacing: -.055em;
+  color: #173e34;
+}
+.mentor-holiday h1 span { color: #9e3f43; }
+.mentor-holiday-message { margin: 0 0 13px; font-size: 19px; line-height: 1.6; font-weight: 650; }
+.mentor-holiday-description { max-width: 530px; margin: 0; font-size: 15px; line-height: 1.85; color: #58675d; word-break: keep-all; }
+.mentor-holiday .hero-actions { justify-content: flex-start; gap: 10px; margin: 27px 0 20px; }
+.mentor-holiday .btn { min-height: 46px; border-radius: 13px; font-size: 14px; padding: 12px 20px; font-weight: 650; background: #fffdf8; color: #204c3e; border-color: #ced6c9; }
+.mentor-holiday .btn.primary { color: #fffdf7; background: #204f41; border-color: #204f41; }
+.mentor-holiday .btn.primary:hover { background: #173e34; }
+.mentor-holiday .btn:hover { border-color: #829f8f; }
+.mentor-holiday .btn:focus-visible { outline-color: #9e3f43; }
+.mentor-holiday-note { margin: 0; font-size: 12px; line-height: 1.5; color: #6b7569; }
+.mentor-holiday-visual { position: relative; }
+.mentor-holiday .kh-scene { --kh-scene-height: 430px; border-radius: 26px; }
+.mentor-holiday-caption { margin: 10px 0 0; text-align: center; font-size: 11px; letter-spacing: .13em; color: #6e7b6e; }
+@media (max-width: 900px) {
+  .mentor-holiday-inner { padding: 36px 24px 32px; gap: 12px; }
+  .mentor-holiday h1 { font-size: 40px; }
+  .mentor-holiday .kh-scene { --kh-scene-height: 355px; }
+  .mentor-holiday-message { font-size: 16px; }
+}
+@media (max-width: 640px) {
+  .mentor-holiday-inner { grid-template-columns: minmax(0, 1fr); padding: 30px 20px 24px; gap: 18px; }
+  .mentor-holiday h1 { font-size: clamp(33px, 9vw, 41px); margin: 18px 0 14px; }
+  .mentor-holiday-kicker { font-size: 10px; letter-spacing: .12em; }
+  .mentor-holiday-description { font-size: 14px; line-height: 1.75; }
+  .mentor-holiday-message { font-size: 16px; margin-bottom: 9px; }
+  .mentor-holiday .hero-actions { margin: 20px 0 14px; gap: 8px; }
+  .mentor-holiday .btn { padding: 11px 14px; font-size: 13px; }
+  .mentor-holiday .kh-scene { --kh-scene-height: 280px; border-radius: 22px; }
+  .mentor-holiday-caption { font-size: 10px; }
+}
+@media print {
+  .mentor-holiday-visual { display: none; }
+  .mentor-holiday-inner { display: block; padding: 24px; }
+}
