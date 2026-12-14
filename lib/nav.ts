@@ -1,6 +1,7 @@
 // 사이트 내비게이션의 단일 정본.
 // 공개 상단 메뉴·모바일 메뉴·푸터·앱 상단바는 모두 이 파일만 읽어서 그린다.
 // 라벨을 바꾸거나 페이지를 추가할 때는 여기만 고친다.
+import { SPECIAL_PROGRAMS, SPECIAL_SECTION, getSpecialProgram } from './special-programs';
 
 export type Auth = 'any' | 'guest' | 'user' | 'admin';
 
@@ -31,6 +32,7 @@ export const LINKS = {
   stages: { key: 'stages', label: '성장 단계', href: '/stages' },
   cases: { key: 'cases', label: '사례집', href: '/cases', locked: true },
   mentorPath: { key: 'mentorPath', label: '멘토 되기', href: '/mentor-path' },
+  special: { key: 'special', label: SPECIAL_SECTION.label, href: SPECIAL_SECTION.href },
   nextgen: { key: 'nextgen', label: '다음세대 멘토링', href: '/nextgen' },
   nextgenWorkspace: { key: 'nextgenWorkspace', label: '나의 동행', href: '/nextgen/workspace', auth: 'user' },
   solutions: { key: 'solutions', label: '도입 안내', href: '/solutions' },
@@ -45,12 +47,18 @@ export const LINKS = {
 } satisfies Record<string, NavLink>;
 
 // 공개 상단 메뉴: 독립 페이지만. 방법론 페이지 안 섹션은 그 페이지의 섹션 메뉴가 맡는다.
-export const PUBLIC_TOP: NavLink[] = [LINKS.method, LINKS.nextgen, LINKS.stages, LINKS.cases, LINKS.mentorPath, LINKS.solutions, LINKS.about];
+export const PUBLIC_TOP: NavLink[] = [LINKS.method, LINKS.stages, LINKS.cases, LINKS.mentorPath, LINKS.solutions, LINKS.about];
 
 // 앱(로그인 후) 상단바
-export const APP_TOP: NavLink[] = [LINKS.home, LINKS.nextgenWorkspace, LINKS.meetings, LINKS.method, LINKS.stages, LINKS.cases, LINKS.guide];
+export const APP_TOP: NavLink[] = [LINKS.home, LINKS.meetings, LINKS.method, LINKS.stages, LINKS.cases, LINKS.guide];
 // 앱 모바일 메뉴 아래쪽에 덧붙이는 공개 페이지 (앱 상단바에 없는 것만)
-export const APP_MORE: NavLink[] = [LINKS.nextgen, LINKS.mentorPath, LINKS.solutions, LINKS.about];
+export const APP_MORE: NavLink[] = [LINKS.mentorPath, LINKS.solutions, LINKS.about];
+// 목적별 프로그램은 기본 서비스 메뉴에 넣지 않는다. 허브와 특별 메뉴가 같은 목록을 사용한다.
+export const SPECIAL_PUBLIC: NavLink[] = SPECIAL_PROGRAMS.map(p => ({ key: p.key, label: p.title, href: p.href }));
+export const SPECIAL_APP: NavLink[] = SPECIAL_PROGRAMS.flatMap(p => [
+  { key: p.key, label: p.title, href: p.href },
+  { key: `${p.key}-workspace`, label: `${p.title} · 나의 동행`, href: p.workspaceHref, auth: 'user' as const },
+]);
 // 공개 모바일 메뉴의 계정 영역: 데스크톱 오른쪽과 같게 로그인 또는 내 멘토링 하나만
 export const PUBLIC_ACCOUNT: NavLink[] = [LINKS.login, LINKS.home];
 export const APP_ADMIN: NavLink[] = [LINKS.admin, LINKS.analytics];
@@ -67,7 +75,8 @@ export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
       { key: 'm-fnd', label: '근거', href: methodHref('foundations') },
     ],
   },
-  { title: '대상별 안내', links: [LINKS.nextgen, LINKS.stages, LINKS.mentorPath, LINKS.cases] },
+  { title: '기본 서비스', links: [LINKS.stages, LINKS.mentorPath, LINKS.cases] },
+  { title: SPECIAL_SECTION.label, links: [{ ...LINKS.special, label: '특별 멘토링 전체' }, ...SPECIAL_PUBLIC] },
   {
     title: '기관 도입',
     links: [
@@ -94,11 +103,12 @@ export function visible(link: NavLink, v: Viewer) {
 // 현재 경로가 이 링크에 해당하는지 (앵커 링크는 표시하지 않는다)
 export function isCurrent(link: NavLink, pathname: string) {
   if (link.href.includes('#')) return false;
+  if (link.key === 'special') return pathname === SPECIAL_SECTION.href || !!getSpecialProgram(pathname);
   if (link.href === '/') return pathname === '/';
   return pathname === link.href || pathname.startsWith(link.href + '/');
 }
 
 export const SITE = {
   name: 'Keep Mentor',
-  tagline: '사람의 경험을 체계적인 동행으로 잇는 스타트업·다음세대 멘토링',
+  tagline: '사람의 경험을 체계적인 동행으로 잇는 멘토링',
 };

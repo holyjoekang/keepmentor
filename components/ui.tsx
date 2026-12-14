@@ -8,6 +8,7 @@ import { CONTENT_ORIGINS } from '@/lib/methodology';
 import { Icon } from './icons';
 import { Logo } from './Logo';
 import { useCloseOnNavigate } from './Public';
+import { MobileSpecialMenu, SpecialMenu, SpecialSectionBar } from './SpecialNavigation';
 import { APP_ADMIN, APP_MORE, APP_TOP, LINKS, isCurrent, visible, type NavLink } from '@/lib/nav';
 
 export function useMe() {
@@ -31,9 +32,10 @@ export function TopBar({ me }: { me?: Me | null }) {
   const admin = APP_ADMIN.filter((l) => visible(l, v));
   const item = (l: NavLink, cls = 'navlink') => {
     const on = isCurrent(l, pathname);
-    return <Link key={l.key} href={l.href} className={`${cls}${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined}>{l.label}</Link>;
+    return <Link key={l.key} href={l.href} className={`${cls}${on ? ' on' : ''}`} aria-current={on ? (l.href === pathname ? 'page' : 'location') : undefined}>{l.label}</Link>;
   };
   return (
+    <>
     <div className="topbar">
       <div className="row" style={{ gap: 18 }}>
         <Link href={me ? LINKS.home.href : '/'} className="brand" aria-label={me ? '내 멘토링으로 이동' : '홈'}><Logo size={28} /></Link>
@@ -41,6 +43,7 @@ export function TopBar({ me }: { me?: Me | null }) {
         {MODE === 'demo' && <span className="badge warn">데모</span>}
       </div>
       <div className="row small">
+        <SpecialMenu />
         {!!admin.length && <nav className="row hide-md" style={{ gap: 14 }} aria-label="관리 메뉴">{admin.map((l) => item(l))}</nav>}
         {me ? (
           <>
@@ -51,7 +54,9 @@ export function TopBar({ me }: { me?: Me | null }) {
         <details className="mobile-menu" ref={ref}>
           <summary aria-label="앱 메뉴 열기">메뉴 ☰</summary>
           <nav aria-label="앱 모바일 메뉴" onClick={onLinkClick}>
+            <span className="mobile-group-title">기본 서비스</span>
             {main.map((l) => item(l, ''))}
+            <MobileSpecialMenu loggedIn={!!me} />
             {!!admin.length && <><hr />{admin.map((l) => item(l, ''))}</>}
             <hr />
             {APP_MORE.map((l) => item(l, ''))}
@@ -59,6 +64,8 @@ export function TopBar({ me }: { me?: Me | null }) {
         </details>
       </div>
     </div>
+    <SpecialSectionBar />
+    </>
   );
 }
 

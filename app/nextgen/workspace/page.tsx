@@ -64,7 +64,6 @@ export default function NextGenWorkspace() {
   return <div className="ng-workspace">
     {me ? <TopBar me={me} /> : <PubNav />}
     <main id="main" className="ngw-wrap">
-      <Link href="/nextgen" className="ngw-back">← 다음세대 멘토링 안내</Link>
       <header className="ngw-heading">
         <div><p className="eyebrow">Next Generation · 나의 동행</p><h1>함께 걷는 다음 한 걸음</h1><p>고민을 정리하고, 만나고, 작은 실천을 돌아보는 공간입니다.</p></div>
         {me && <div className="ngw-person">{me.name}님<span>기존 KeepMentor 계정</span></div>}

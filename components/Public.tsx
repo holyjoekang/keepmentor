@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Logo } from './Logo';
+import { MobileSpecialMenu, SpecialMenu, SpecialSectionBar } from './SpecialNavigation';
 import { currentUser, type Me } from '@/lib/client';
 import { FOOTER_GROUPS, LINKS, PUBLIC_ACCOUNT, PUBLIC_TOP, SITE, isCurrent, visible, type NavLink, type Viewer } from '@/lib/nav';
 
@@ -20,7 +21,7 @@ const viewerOf = (me?: Me | null): Viewer => ({ loggedIn: !!me, admin: !!me?.is_
 function NavItem({ link, pathname, className, guest }: { link: NavLink; pathname: string; className?: string; guest: boolean }) {
   const on = isCurrent(link, pathname);
   return (
-    <Link href={link.href} className={`${className ?? ''}${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined}>
+    <Link href={link.href} className={`${className ?? ''}${on ? ' on' : ''}`} aria-current={on ? (link.href === pathname ? 'page' : 'location') : undefined}>
       {link.label}{link.locked && guest && <span aria-label="열람 제한" title="로그인 또는 열람 코드 필요" style={{ marginLeft: 3, fontSize: '0.85em' }}>🔒</span>}
     </Link>
   );
@@ -54,6 +55,7 @@ export function PubNav({ me }: { me?: Me | null }) {
   const { ref, onLinkClick } = useCloseOnNavigate();
   const account = me ? LINKS.home : LINKS.login;
   return (
+    <>
     <header className="pub-nav">
       <a href="#main" className="skip-link">본문 바로가기</a>
       <div className="in">
@@ -64,12 +66,15 @@ export function PubNav({ me }: { me?: Me | null }) {
           </nav>
         </div>
         <div className="row" style={{ gap: 14 }}>
+          <SpecialMenu />
           <NavItem link={account} pathname={pathname} className="nl strong" guest={!me} />
           <Link href={LINKS.contact.href} className="btn indigo">{LINKS.contact.label}</Link>
           <details className="mobile-menu" ref={ref}>
             <summary aria-label="사이트 메뉴 열기">메뉴 ☰</summary>
             <nav aria-label="모바일 메뉴" onClick={onLinkClick}>
+              <span className="mobile-group-title">기본 서비스</span>
               {PUBLIC_TOP.map((l) => <NavItem key={l.key} link={l} pathname={pathname} guest={!me} />)}
+              <MobileSpecialMenu loggedIn={!!me} />
               <hr />
               {PUBLIC_ACCOUNT.filter((l) => visible(l, v)).map((l) => <NavItem key={l.key} link={l} pathname={pathname} guest={!me} />)}
               <NavItem link={LINKS.contact} pathname={pathname} guest={!me} />
@@ -78,6 +83,8 @@ export function PubNav({ me }: { me?: Me | null }) {
         </div>
       </div>
     </header>
+    <SpecialSectionBar />
+    </>
   );
 }
 
@@ -92,7 +99,7 @@ export function PubFooter({ me }: { me?: Me | null }) {
             <p style={{ marginTop: 14, maxWidth: 360 }}>{SITE.tagline}.</p>
           </div>
           {FOOTER_GROUPS.map((g) => (
-            <div key={g.title}>
+            <div key={g.title} className={g.title === LINKS.special.label ? 'footer-special' : undefined}>
               <h5>{g.title}</h5>
               {g.links.filter((l) => visible(l, v)).map((l) => <Link key={l.key} href={l.href}>{l.label}{l.locked && !me ? ' 🔒' : ''}</Link>)}
             </div>
