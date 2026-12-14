@@ -410,7 +410,8 @@ function makeWorld(variant, compact) {
     const positions=new Float32Array(count*3),seeds=[];
     for(let i=0;i<count;i++)seeds.push({y:.64+rand()*4.12,radius:Math.sqrt(rand())*.88,angle:rand()*Math.PI*2,speed:(layer?.20:.11)+rand()*(layer?.18:.16),drift:rand()*Math.PI*2});
     const shape=geometry(new THREE.BufferGeometry());shape.setAttribute('position',new THREE.BufferAttribute(positions,3));
-    const mat=new THREE.PointsMaterial({color:layer?'#fffdf5':'#ffffff',size:layer?.083:.040,map:flakeTexture,transparent:true,opacity:layer?.88:.76,depthWrite:false,sizeAttenuation:true});
+    // Orthographic scenes need explicit pixel-sized flakes to keep the snowfall visible.
+    const mat=new THREE.PointsMaterial({color:layer?'#fffdf5':'#ffffff',size:layer?3.0:1.8,map:flakeTexture,transparent:true,opacity:layer?.88:.76,depthWrite:false,sizeAttenuation:false});
     materials.add(mat);
     const points=new THREE.Points(shape,mat);points.name='holiday-snow-'+layer;points.frustumCulled=false;island.add(points);
     snowBatches.push({points,positions,seeds,shape});
