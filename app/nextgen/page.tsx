@@ -83,7 +83,6 @@ export default function NextGenerationPage() {
       <main id="main">
         <section className="ng-hero" aria-labelledby="ng-title">
           <div className="ng-container">
-            <nav className="ng-breadcrumb" aria-label="현재 위치"><Link href="/">KeepMentor</Link><span aria-hidden="true">/</span><span>특별세션</span><span aria-hidden="true">/</span><span aria-current="page">다음세대 멘토링</span></nav>
             <div className="ng-hero-grid">
               <div className="ng-hero-copy">
                 <p className="ng-eyebrow"><span className="ng-sun" aria-hidden="true" />사랑글로벌아카데미 · 다음세대 멘토링</p>

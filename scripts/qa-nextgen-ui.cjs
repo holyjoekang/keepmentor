@@ -37,19 +37,27 @@ async function checkLayout(page, label) {
 }
 
 async function checkMenu(page, label) {
-  const summary = page.locator('.mobile-menu summary:visible').first();
-  if (!(await summary.count())) return;
+  const toggles = page.locator('.mobile-menu > summary:visible');
+  const mobile = page.viewportSize().width <= 1100;
+  assert.equal(await toggles.count(), mobile ? 1 : 0, `${label}: expected one mobile menu toggle or none on desktop`);
+  if (!mobile) return;
+  const summary = toggles.first();
   const details = summary.locator('..');
+  assert.equal(await details.getAttribute('open'), null, `${label}: menu must start closed`);
   await summary.click();
   assert.equal(await details.getAttribute('open'), '', `${label}: menu did not open`);
-  const metrics = await details.locator('nav').evaluate(el => {
+  const nav = details.locator(':scope > nav');
+  const metrics = await nav.evaluate(el => {
     const s = getComputedStyle(el), r = el.getBoundingClientRect();
     const links = [...el.querySelectorAll('a')];
+    const special = el.querySelector('.mobile-special-group[aria-label="특별 멘토링"]');
     return { height: r.height, left: r.left, right: r.right, viewport: innerWidth, viewportHeight: innerHeight,
       cols: s.gridTemplateColumns.split(' ').length,
+      specialCols: special ? getComputedStyle(special).gridTemplateColumns.split(' ').length : 0,
       links: links.map(a => ({height: a.getBoundingClientRect().height, font: parseFloat(getComputedStyle(a).fontSize)})) };
   });
   assert(metrics.cols === 2, `${label}: mobile menu must have two columns`);
+  assert(metrics.specialCols === 2, `${label}: special mentoring group must retain two columns`);
   assert(metrics.height <= Math.min(300, metrics.viewportHeight * .45) + 2, `${label}: menu too tall ${metrics.height}`);
   if (metrics.left < -1 || metrics.right > metrics.viewport + 1) {
     layoutIssues.push(`${label}: menu extends beyond viewport ${JSON.stringify({left:metrics.left,right:metrics.right,width:metrics.viewport})}`);
@@ -59,7 +67,76 @@ async function checkMenu(page, label) {
   await page.keyboard.press('Escape');
   assert.equal(await details.getAttribute('open'), null, `${label}: Escape did not close menu`);
   assert(await summary.evaluate(el => document.activeElement === el), `${label}: Escape did not restore focus`);
-  results.push({label: `${label} menu`, ...metrics});
+  // Exercise the real shared link handler, including links inside the special
+  // group. Use the current destination when present to avoid unrelated state.
+  const before = page.url();
+  const pathname = new URL(before).pathname;
+  await summary.click();
+  const samePage = nav.locator(`a[href="${pathname}"]`).first();
+  const destination = (await samePage.count()) ? samePage : nav.locator('.mobile-special-group a[href="/special"]');
+  const href = new URL(await destination.getAttribute('href'), before);
+  await destination.click();
+  await page.waitForURL(url => url.pathname === href.pathname);
+  assert.equal(await page.locator('.mobile-menu[open]').count(), 0, `${label}: link click did not close menu`);
+  if (page.url() !== before) await page.goto(before, {waitUntil:'networkidle'});
+  assert.equal(await page.locator('.mobile-menu[open]').count(), 0, `${label}: menu reopened after navigation`);
+  results.push({label: `${label} menu`, ...metrics, defaultClosed:true, singleToggle:true, escapeFocus:true, linkCloses:true});
+}
+
+async function checkSpecialNavigation(page, label, loggedIn) {
+  const pathname = new URL(page.url()).pathname;
+  const specialRoute = pathname === '/special' || pathname === '/nextgen' || pathname.startsWith('/nextgen/');
+  const general = page.locator('nav[aria-label="주 메뉴"], nav[aria-label="앱 메뉴"]');
+  assert.equal(await general.count(), 1, `${label}: main navigation missing`);
+  assert.equal(await general.locator('a[href="/special"], a[href="/nextgen"], a[href^="/nextgen/"]').count(), 0, `${label}: special programmes must not appear in general navigation`);
+
+  const desktop = page.locator('nav[aria-label="특별 멘토링 메뉴"]');
+  assert.equal(await desktop.count(), 1, `${label}: independent special mentoring navigation missing`);
+  assert.equal(await desktop.locator('a').count(), 1, `${label}: desktop special navigation should have one hub entry`);
+  const group = page.locator('.mobile-special-group[aria-label="특별 멘토링"]');
+  assert.equal(await group.count(), 1, `${label}: special mobile group missing`);
+  assert.equal(await group.locator('a[href="/nextgen"]').count(), 1, `${label}: programme introduction missing`);
+  if (loggedIn) await group.locator('a[href="/nextgen/workspace"]').waitFor({state:'attached'});
+  assert.equal(await group.locator('a[href="/nextgen/workspace"]').count(), loggedIn ? 1 : 0, `${label}: signed-in journey link visibility is incorrect`);
+  const misplaced = await page.locator('.mobile-menu > nav a').evaluateAll(links => links.filter(a => {
+    const pathname = new URL(a.href).pathname;
+    return (pathname === '/special' || pathname === '/nextgen' || pathname.startsWith('/nextgen/')) && !a.closest('.mobile-special-group');
+  }).map(a => a.getAttribute('href')));
+  assert.deepEqual(misplaced, [], `${label}: special links escaped their mobile group`);
+  for (const scope of [desktop, group]) {
+    const hub = scope.locator('a[href="/special"]');
+    assert.equal(await hub.count(), 1, `${label}: hub link missing`);
+    assert.equal(await hub.getAttribute('aria-current'), specialRoute ? (pathname === '/special' ? 'page' : 'location') : null, `${label}: special area active state is incorrect`);
+    assert.equal(await hub.evaluate(a => a.classList.contains('on')), specialRoute, `${label}: special area highlight is incorrect`);
+  }
+  const bar = page.locator('.special-section-bar');
+  assert.equal(await bar.count(), specialRoute ? 1 : 0, `${label}: special context bar scope is incorrect`);
+  if (specialRoute) {
+    assert(await bar.isVisible(), `${label}: special context bar is hidden`);
+    assert.equal(await bar.locator('a[href="/special"]').count(), 1, `${label}: hub return link missing`);
+    if (pathname !== '/special') {
+      for (const href of ['/nextgen', '/nextgen/workspace']) {
+        const link = bar.locator(`a[href="${href}"]`);
+        assert.equal(await link.count(), 1, `${label}: context destination missing ${href}`);
+        assert.equal(await link.getAttribute('aria-current'), pathname === href ? 'page' : null, `${label}: context highlight must match the exact destination ${href}`);
+      }
+    }
+  }
+  results.push({label:`${label} special navigation`, loggedIn, separateGeneralMenu:true, hubCurrent:specialRoute, contextBar:specialRoute});
+}
+
+async function checkSpecialRoundTrip(page, label, loggedIn) {
+  await page.locator('.special-section-bar a[href="/special"]').click();
+  await page.waitForURL(url => url.pathname === '/special');
+  await page.getByRole('heading', {level:1, name:'특별 멘토링', exact:true}).waitFor();
+  await checkLayout(page, `${label} hub return`);
+  await checkSpecialNavigation(page, `${label} hub return`, loggedIn);
+  assert(await page.locator('main a[href="/nextgen/workspace"]').count(), `${label}: hub journey destination missing`);
+  await page.locator('main a[href="/nextgen"]').first().click();
+  await page.waitForURL(url => url.pathname === '/nextgen');
+  await page.locator('.ng-topic-button').first().waitFor();
+  await checkSpecialNavigation(page, `${label} programme return`, loggedIn);
+  results.push({label:`${label} special round trip`, routes:['/nextgen/workspace','/special','/nextgen']});
 }
 
 async function checkPublicInteractions(page) {
@@ -127,6 +204,7 @@ async function run() {
         intercepted.push({path: url.pathname, action: payload?.action || null});
         if (url.pathname === '/api/rpc' && payload?.action === 'me') return route.fulfill({json: {ok: !!mockUser, result: mockUser}});
         if (url.pathname === '/api/rpc' && payload?.action === 'nextgenHome') return route.fulfill({json: {ok: true, result: mockHome}});
+        if (url.pathname === '/api/rpc' && payload?.action === 'home') return route.fulfill({json: {ok:true, result:{asMentor:[],asMentee:[],asAdmin:[]}}});
         return route.fulfill({json: {ok: true, result: null}});
       }
       return route.continue();
@@ -135,10 +213,18 @@ async function run() {
     page.on('pageerror', error => exceptions.push(error.message));
     for (const [width,height] of widths) {
       await page.setViewportSize({width,height});
-      const response = await page.goto(`${base}/nextgen`, {waitUntil: 'networkidle'});
+      const response = await page.goto(`${base}/special`, {waitUntil: 'networkidle'});
       assert(response?.ok());
+      await page.getByRole('heading', {level:1,name:'특별 멘토링',exact:true}).waitFor();
+      await checkLayout(page, `special hub ${width}x${height}`);
+      await checkSpecialNavigation(page, `special hub ${width}x${height}`, false);
+      await checkMenu(page, `special hub ${width}x${height}`);
+      await page.screenshot({path:path.join(output, `special-hub-${width}x${height}.png`), fullPage:true});
+      await page.locator('main a[href="/nextgen"]').first().click();
+      await page.waitForURL(url => url.pathname === '/nextgen');
       await page.locator('.ng-topic-button').first().waitFor();
       await checkLayout(page, `public ${width}x${height}`);
+      await checkSpecialNavigation(page, `public ${width}x${height}`, false);
       await checkMenu(page, `public ${width}x${height}`);
       if (width === 390 && height === 900) await checkPublicInteractions(page);
       await page.evaluate(() => scrollTo(0, 0));
@@ -149,12 +235,18 @@ async function run() {
       await page.getByRole('heading', {name: '내 계정에서 동행을 시작하세요'}).waitFor();
       assert(new URL(page.url()).pathname === '/nextgen/workspace');
       await checkLayout(page, `guest workspace ${width}x${height}`);
+      await checkSpecialNavigation(page, `guest workspace ${width}x${height}`, false);
       await checkMenu(page, `guest workspace ${width}x${height}`);
       await page.screenshot({path: path.join(output, `workspace-guest-${width}x${height}.png`), fullPage: true});
+      await checkSpecialRoundTrip(page, `guest ${width}x${height}`, false);
+      await page.getByRole('link', {name:'내 멘토링 준비하기',exact:false}).click();
+      await page.getByRole('heading', {name:'내 계정에서 동행을 시작하세요'}).waitFor();
       await page.getByRole('link', {name: '로그인하고 계속하기'}).click();
       await page.waitForURL(url => url.pathname === '/login');
       assert.equal(new URL(page.url()).searchParams.get('next'), '/nextgen/workspace');
       await checkLayout(page, `login ${width}x${height}`);
+      await checkSpecialNavigation(page, `ordinary public navigation ${width}x${height}`, false);
+      await checkMenu(page, `login ${width}x${height}`);
     }
     // Existing demo accounts live only in this fresh browser context. In live
     // builds the same state is supplied through the mocked read-only responses.
@@ -164,9 +256,14 @@ async function run() {
       await page.evaluate(email => localStorage.setItem('keepmentor-demo-user', email), email);
       for (const [width,height] of widths) {
         await page.setViewportSize({width,height});
+        await page.goto(`${base}/home`, {waitUntil:'networkidle'});
+        await page.getByRole('heading', {name:`${name}님의 멘토링`,exact:true}).waitFor();
+        await checkSpecialNavigation(page, `${admin ? 'operator' : 'signed-in'} ordinary app navigation ${width}x${height}`, true);
+        await checkMenu(page, `${admin ? 'operator' : 'signed-in'} ordinary app navigation ${width}x${height}`);
         await page.goto(`${base}/nextgen/workspace`, {waitUntil:'networkidle'});
         await page.locator('.ngw-tabs').first().waitFor();
         await checkLayout(page, `${admin ? 'operator' : 'signed-in'} workspace ${width}x${height}`);
+        await checkSpecialNavigation(page, `${admin ? 'operator' : 'signed-in'} workspace ${width}x${height}`, true);
         await checkMenu(page, `${admin ? 'operator' : 'signed-in'} workspace ${width}x${height}`);
         if (admin) {
           await page.getByRole('button', {name: '운영 현황', exact:true}).click();
@@ -181,12 +278,13 @@ async function run() {
         }
         await checkLayout(page, `${admin ? 'operator dashboard' : 'application form'} ${width}x${height}`);
         await page.screenshot({path: path.join(output, `workspace-${admin ? 'operator' : 'form'}-${width}x${height}.png`), fullPage:true});
+        await checkSpecialRoundTrip(page, `${admin ? 'operator' : 'signed-in'} ${width}x${height}`, true);
       }
     }
     assert.equal(exceptions.length, 0, `Browser errors: ${exceptions.join('; ')}`);
     assert.equal(layoutIssues.length, 0, `Layout issues: ${layoutIssues.join('; ')}`);
     fs.writeFileSync(path.join(output, 'results.json'), JSON.stringify({base, passed:true, results, exceptions, layoutIssues, intercepted}, null, 2));
-    console.log(`Next-generation UI QA passed: ${results.length} checks, ${widths.length} viewports, public + guest + signed-in + operator. Screenshots: ${output}`);
+    console.log(`Next-generation UI QA passed: ${results.length} checks, ${widths.length} viewports, special hub + separate menus + public + guest + signed-in + operator. Screenshots: ${output}`);
   } finally { await browser.close(); }
 }
 run().catch(error => {
