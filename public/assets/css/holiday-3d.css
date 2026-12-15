@@ -1,6 +1,6 @@
 /* Shared Keep Family Christmas scene. All rules are scoped to the scene. */
 .kh-scene {
-  --kh-scene-height: clamp(280px, 36vw, 440px);
+  --kh-scene-height: clamp(340px, 39vw, 480px);
   position: relative;
   width: 100%;
   min-width: 0;
@@ -10,7 +10,7 @@
   container-name: keep-holiday;
   border-radius: 24px;
   color: #244d43;
-  background: radial-gradient(ellipse at 50% 45%, #fffdf5b8 0%, #e8f1e780 42%, transparent 72%);
+  background: radial-gradient(ellipse at 50% 43%, #fff9e8c9 0%, #edf3e86b 43%, transparent 72%);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 .kh-scene .kh-viewport {
@@ -51,15 +51,19 @@
 .kh-scene .kh-controls button {
   appearance: none;
   box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
   min-width: 44px;
   min-height: 44px;
   margin: 0;
   padding: 9px 13px;
-  border: 1px solid #315e4b26;
+  border: 1px solid #b5955a55;
   border-radius: 999px;
   color: #254a3e;
-  background: #fffcf2dc;
-  box-shadow: 0 2px 6px #173f2d05;
+  background: linear-gradient(160deg, #fffef8f5, #f8f0dfeb);
+  box-shadow: 0 3px 10px #83612d0e, inset 0 1px #fff;
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -76,6 +80,8 @@
 .kh-scene .kh-motion[aria-pressed="true"]::before { content: "▷"; }
 .kh-scene .kh-motion:disabled::before { content: "✓"; }
 .kh-scene .kh-light::before { content: "✧"; display: inline-block; margin-right: 5px; font-size: 16px; line-height: 1; }
+.kh-scene .kh-shake::before { content: "❄"; display: inline-block; margin-right: 5px; font-size: 16px; line-height: 1; }
+.kh-scene .kh-shake { color: #8c3544; border-color: #b4536550; }
 .kh-scene.kh-narrow .kh-controls button { width: 44px; height: 44px; padding: 0; font-size: 0; }
 .kh-scene.kh-narrow .kh-controls button::before { margin: 0; font-size: 17px; }
 .kh-scene .kh-hint {
@@ -104,58 +110,18 @@
 }
 .kh-scene .kh-fallback {
   position: absolute;
-  left: 50%;
-  top: 44%;
-  width: min(72%, 270px, calc(var(--kh-scene-height) - 30px));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 32% 24%, #fffefaee, #d9e9dd90 60%, #c0d8c580);
-  border: 1px solid #fffef9;
-  box-shadow: inset 7px 3px 10px #ffffff9c, 0 15px 30px -12px #41695124;
-  overflow: hidden;
+  inset: 0 0 32px;
+  background: url('../pics/holiday-snowglobe.svg?v=snowglobe-20261215') center / contain no-repeat;
+  pointer-events: none;
 }
-.kh-scene .kh-fallback-tree {
-  position: absolute;
-  inset: 20% 24% 14%;
-  clip-path: polygon(50% 0, 74% 32%, 65% 32%, 86% 61%, 74% 61%, 100% 95%, 55% 95%, 55% 100%, 45% 100%, 45% 95%, 0 95%, 26% 61%, 14% 61%, 35% 32%, 26% 32%);
-  background: radial-gradient(circle at 38% 52%, #f7d084 0 3%, transparent 3.5%), radial-gradient(circle at 66% 70%, #d56769 0 3%, transparent 3.5%), radial-gradient(circle at 52% 29%, #f7d084 0 3%, transparent 3.5%), linear-gradient(110deg, #6f9f83, #2c6654 46%, #235744);
-  filter: drop-shadow(7px 7px 6px #3157472c);
-}
-.kh-scene .kh-fallback-star {
-  position: absolute;
-  left: 50%;
-  top: 8%;
-  color: #dba758;
-  font-size: clamp(25px, 3.5vw, 40px);
-  line-height: 1;
-  transform: translateX(-50%);
-}
-.kh-scene .kh-fallback-gift {
-  position: absolute;
-  left: 57%;
-  bottom: 11%;
-  width: 22%;
-  height: 20%;
-  border-radius: 3px;
-  background: linear-gradient(90deg, transparent 41%, #f5dab0 41% 56%, transparent 56%), linear-gradient(transparent 24%, #f5dab0 24% 38%, transparent 38%), #ae4c57;
-  transform: rotate(-8deg);
-  box-shadow: 4px 5px 0 #642a3433;
-}
-.kh-scene .kh-fallback-snow {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, #fff 1.5px, transparent 2px);
-  background-size: 47px 43px;
-  opacity: .8;
-}
+.kh-scene .kh-fallback > span { display: none; }
 @media (max-width: 600px) {
-  .kh-scene { --kh-scene-height: 300px; border-radius: 18px; }
+  .kh-scene { --kh-scene-height: 340px; border-radius: 18px; }
   .kh-scene .kh-viewport { bottom: 58px; border-radius: 18px; }
   .kh-scene .kh-controls button { font-size: 14px; padding: 8px 11px; }
   .kh-scene.kh-narrow .kh-controls button { padding: 0; font-size: 0; }
 }
-@container keep-holiday (max-width: 270px) {
+@container keep-holiday (max-width: 360px) {
   .kh-scene .kh-controls button { width: 44px; height: 44px; padding: 0; font-size: 0; }
   .kh-scene .kh-controls button::before { margin: 0; font-size: 17px; }
 }

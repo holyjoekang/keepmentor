@@ -40,6 +40,41 @@ async function layout(page) {
 async function motion(page, state) {
   await page.waitForFunction(state => document.querySelector('.kh-scene')?.dataset.holidayMotion === state, state);
 }
+async function inspectScene(page) {
+  return page.evaluate(() => window.KeepHoliday3D.inspect(document.querySelector('.kh-scene')));
+}
+async function verifySnowfallAndFlight(page) {
+  const initial = await inspectScene(page);
+  assert.equal(initial.design, 'snowglobe-sleigh', 'The upgraded snow globe must be mounted');
+  assert(initial.glass && initial.santa && initial.rudolph, 'Glass, Santa, and Rudolph must be present');
+  assert(initial.snowCount > 0 && initial.snow.length === 3, 'Snow particles must be present');
+  await page.waitForFunction(previous => {
+    const next = window.KeepHoliday3D.inspect(document.querySelector('.kh-scene'));
+    return Math.abs(next.orbitAngle - previous.orbitAngle) > .01
+      && next.snow.some((value, index) => Math.abs(value - previous.snow[index]) > .001);
+  }, initial, { timeout: 15000 });
+  return { glass: initial.glass, santa: initial.santa, rudolph: initial.rudolph, snowCount: initial.snowCount };
+}
+async function verifyStill(page) {
+  const before = await inspectScene(page);
+  await page.evaluate(() => new Promise(resolve => {
+    let frames = 0;
+    function next() { if (++frames === 4) resolve(); else requestAnimationFrame(next); }
+    requestAnimationFrame(next);
+  }));
+  const after = await inspectScene(page);
+  assert.equal(after.orbitAngle, before.orbitAngle, 'Santa must stay still while motion is paused');
+  assert.deepEqual(after.snow, before.snow, 'Snow must stay still while motion is paused');
+}
+async function verifyStaticShake(page) {
+  const before = await inspectScene(page);
+  await page.locator('.kh-shake').click();
+  const after = await inspectScene(page);
+  assert.equal(after.shakeCount, before.shakeCount + 1, 'The shake action must be applied once');
+  assert.notDeepEqual(after.snow, before.snow, 'Shaking must redistribute the visible snow');
+  await motion(page, 'paused');
+  await verifyStill(page);
+}
 async function navigation(page) {
   if (service === 'mentor') {
     await page.locator(heroSelector + ' a[href="/cases"]').click();
@@ -77,16 +112,26 @@ async function navigation(page) {
       const scene = page.locator('.kh-scene');
       await scene.scrollIntoViewIfNeeded();
       await motion(page, 'playing');
+      const snowglobe = await verifySnowfallAndFlight(page);
       const controls = await scene.locator('.kh-controls button').evaluateAll(buttons => buttons.map(button => ({
         name: button.textContent,
         width: button.getBoundingClientRect().width,
-        height: button.getBoundingClientRect().height
+        height: button.getBoundingClientRect().height,
+        left: button.getBoundingClientRect().left,
+        right: button.getBoundingClientRect().right,
+        bottom: button.getBoundingClientRect().bottom
       })));
-      assert.equal(controls.length, 2);
+      assert.equal(controls.length, 3, 'Motion, light, and shake controls must be available');
       assert(controls.every(button => button.width >= 44 && button.height >= 44), 'Scene controls must meet touch target size');
+      const sceneBounds = await scene.boundingBox();
+      assert(controls.every(button => button.left >= sceneBounds.x - 1 && button.right <= sceneBounds.x + sceneBounds.width + 1 && button.bottom <= sceneBounds.y + sceneBounds.height + 1), 'All three controls must fit inside the scene');
       await scene.locator('.kh-motion').click();
       await motion(page, 'paused');
       assert.equal(await scene.locator('.kh-motion').getAttribute('aria-pressed'), 'true');
+      await verifyStill(page);
+      await scene.locator('canvas').focus();
+      await page.keyboard.press('Home');
+      await scene.locator('canvas').evaluate(element => element.blur());
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: path.join(output, `${service}-${width}.png`), animations: 'disabled' });
       await page.locator(heroSelector).screenshot({ path: path.join(output, `${service}-hero-${width}.png`), animations: 'disabled' });
@@ -95,6 +140,7 @@ async function navigation(page) {
       await scene.locator('canvas').focus();
       await page.keyboard.press('ArrowRight');
       await motion(page, 'paused');
+      await verifyStaticShake(page);
       await scene.locator('.kh-motion').click();
       await motion(page, 'playing');
 
@@ -111,7 +157,7 @@ async function navigation(page) {
       }
       await navigation(page);
       await layout(page);
-      reports.push({ width, metrics, controls, navigation: 'passed' });
+      reports.push({ width, metrics, controls, snowglobe, snowfall: 'passed', flight: 'passed', staticShake: 'passed', navigation: 'passed' });
       console.log(`${service} ${width}px: WebGL, layout, motion, lights, keyboard and navigation passed`);
     }
     await ctx.close();
@@ -122,6 +168,8 @@ async function navigation(page) {
     await landing(reducedPage);
     await motion(reducedPage, 'paused');
     assert(await reducedPage.locator('.kh-motion').isDisabled(), 'Reduced-motion preference must be respected');
+    await verifyStill(reducedPage);
+    await verifyStaticShake(reducedPage);
     await layout(reducedPage);
     await reducedPage.locator(heroSelector).screenshot({ path: path.join(output, `${service}-reduced-motion.png`) });
     await reduced.close();
@@ -137,6 +185,17 @@ async function navigation(page) {
     fallbackPage.on('pageerror', error => failures.push(error.message));
     await landing(fallbackPage, 'fallback');
     assert(await fallbackPage.locator('.kh-fallback').isVisible(), 'A visible illustration must replace unavailable WebGL');
+    const fallbackArt = await fallbackPage.locator('.kh-fallback').evaluate(async element => {
+      const imageURL = getComputedStyle(element).backgroundImage.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
+      if (!imageURL) throw new Error('The snow globe fallback background is missing');
+      const image = new Image();
+      image.src = imageURL;
+      await image.decode();
+      return { url: imageURL, width: image.naturalWidth, height: image.naturalHeight };
+    });
+    assert.equal(new URL(fallbackArt.url).origin, new URL(base).origin, 'Fallback art must stay on the local service');
+    assert(new URL(fallbackArt.url).pathname.endsWith('/assets/pics/holiday-snowglobe.svg'), 'The glass snow globe illustration must be shown');
+    assert(fallbackArt.width > 0 && fallbackArt.height > 0, 'Fallback art must decode successfully');
     assert.equal(await fallbackPage.locator('.kh-controls').count(), 0, 'Fallback must not expose unusable controls');
     await layout(fallbackPage);
     await fallbackPage.locator(heroSelector).screenshot({ path: path.join(output, `${service}-fallback.png`) });
@@ -144,7 +203,7 @@ async function navigation(page) {
     await fallback.close();
 
     assert.deepEqual(failures, [], 'Browser runtime errors were detected');
-    fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({ service, reports, reducedMotion: 'passed', fallback: 'passed', runtimeErrors: failures }, null, 2));
+    fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({ service, reports, reducedMotion: 'passed', fallback: 'passed', fallbackArt, runtimeErrors: failures }, null, 2));
     console.log(`${service}: reduced-motion preference, WebGL fallback, and no runtime errors passed`);
   } catch (error) {
     const pages = browser.contexts().flatMap(ctx => ctx.pages()).filter(page => !page.isClosed());

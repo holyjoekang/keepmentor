@@ -74,7 +74,7 @@
   .mentor-holiday-message { font-size: 16px; margin-bottom: 9px; }
   .mentor-holiday .hero-actions { margin: 20px 0 14px; gap: 8px; }
   .mentor-holiday .btn { padding: 11px 14px; font-size: 13px; }
-  .mentor-holiday .kh-scene { --kh-scene-height: 280px; border-radius: 22px; }
+  .mentor-holiday .kh-scene { --kh-scene-height: 340px; border-radius: 22px; }
   .mentor-holiday-caption { font-size: 10px; }
 }
 @media print {

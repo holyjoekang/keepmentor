@@ -11,7 +11,7 @@ export function HolidayScene() {
     if (!element) return;
     let active = true;
     let dispose: (() => void) | undefined;
-    const moduleUrl = '/assets/js/holiday-3d.js?v=20261214';
+    const moduleUrl = '/assets/js/holiday-3d.js?v=snowglobe-20261215';
 
     import(/* webpackIgnore: true */ moduleUrl)
       .then((module) => {
@@ -26,8 +26,8 @@ export function HolidayScene() {
 
   return (
     <>
-      <link rel="stylesheet" href="/assets/css/holiday-3d.css?v=20261214" precedence="holiday" />
-      <div ref={sceneRef} className="kh-scene" data-holiday-scene="mentor" role="group" aria-label="크리스마스 트리와 성장의 선물로 꾸민 KeepMentor 겨울 정원">
+      <link rel="stylesheet" href="/assets/css/holiday-3d.css?v=snowglobe-20261215" precedence="holiday" />
+      <div ref={sceneRef} className="kh-scene" data-holiday-scene="mentor" role="group" aria-label="눈 내리는 유리 스노볼과 산타·루돌프 썰매로 꾸민 KeepMentor 크리스마스">
         <div className="kh-fallback" aria-hidden="true">
           <span className="kh-fallback-star">✦</span>
           <span className="kh-fallback-tree" />
