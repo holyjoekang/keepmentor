@@ -139,6 +139,32 @@ async function checkSpecialRoundTrip(page, label, loggedIn) {
   results.push({label:`${label} special round trip`, routes:['/nextgen/workspace','/special','/nextgen']});
 }
 
+async function checkStories(page) {
+  const section = page.locator('#ng-stories');
+  assert.match(await section.locator('.ng-fiction-note').innerText(), /가상 사례/);
+  const stories = section.locator('details');
+  assert.equal(await stories.count(), 10);
+  assert.equal(await section.locator('details[open]').count(), 1);
+  assert.equal(await stories.first().getAttribute('open'), '');
+  assert.equal(new Set(await section.locator('summary strong').allTextContents()).size, 10);
+  assert.equal(new Set(await section.locator('.ng-story-topic').allTextContents()).size, 6);
+  for (const story of await stories.all()) {
+    const summary = story.locator('summary');
+    if (!(await story.evaluate(el => el.open))) await summary.click();
+    const body = story.locator('.ng-story-body');
+    assert(await body.isVisible());
+    const parts = await body.locator('p').allTextContents();
+    assert.equal(parts.length, 3);
+    assert(parts.every(part => part.trim().length > 20));
+    assert(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 2 && document.documentElement.scrollWidth <= innerWidth + 2));
+    await summary.press('Enter');
+    assert(await body.isHidden());
+  }
+  await stories.first().locator('summary').press('Space');
+  assert(await stories.first().locator('.ng-story-body').isVisible());
+  results.push({label: 'fictional stories', ...page.viewportSize(), stories: 10, topics: 6});
+}
+
 async function checkPublicInteractions(page) {
   const topics = page.locator('.ng-topic-button');
   assert.equal(await topics.count(), 6);
@@ -220,8 +246,15 @@ async function run() {
       await checkSpecialNavigation(page, `special hub ${width}x${height}`, false);
       await checkMenu(page, `special hub ${width}x${height}`);
       await page.screenshot({path:path.join(output, `special-hub-${width}x${height}.png`), fullPage:true});
-      await page.locator('main a[href="/nextgen"]').first().click();
-      await page.waitForURL(url => url.pathname === '/nextgen');
+      await page.locator('main a[href="/nextgen#ng-stories"]').click();
+      await page.waitForURL(url => url.pathname === '/nextgen' && url.hash === '#ng-stories');
+      await page.locator('#ng-stories-title').waitFor();
+      await page.waitForFunction(() => {
+        const title = document.querySelector('#ng-stories-title').getBoundingClientRect();
+        return title.top >= 0 && title.bottom <= innerHeight;
+      });
+      await page.screenshot({path:path.join(output, `stories-${width}x${height}.png`)});
+      await checkStories(page);
       await page.locator('.ng-topic-button').first().waitFor();
       await checkLayout(page, `public ${width}x${height}`);
       await checkSpecialNavigation(page, `public ${width}x${height}`, false);

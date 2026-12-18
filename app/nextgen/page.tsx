@@ -5,6 +5,7 @@ import { useState, type KeyboardEvent } from 'react';
 import { Icon } from '@/components/icons';
 import { PubFooter, PubNav, useOptionalMe } from '@/components/Public';
 import { BENCHMARKS, CHECKIN_ITEMS, JOURNEY, MENTOR_TRAINING, SESSION_FLOW, TOPICS } from '@/lib/nextgen-content';
+import { STORIES } from '@/lib/nextgen-stories';
 
 const SAGA_SOURCE = 'https://www.saga121.com/newsletter-post/2025-saga-story-3%EC%9B%94%ED%98%B8/';
 const TOPIC_ICONS = ['compass', 'user', 'users', 'sparkle', 'map', 'stairs'];
@@ -55,6 +56,47 @@ function SectionHeading({ number, eyebrow, title, children }: { number: string; 
   return <div className="ng-section-heading"><p className="ng-eyebrow"><span>{number}</span>{eyebrow}</p><h2>{title}</h2>{children && <p className="ng-section-intro">{children}</p>}</div>;
 }
 
+function MentoringStories() {
+  return (
+    <section id="ng-stories" aria-labelledby="ng-stories-title" className="ng-section ng-paper">
+      <div className="ng-container">
+        <div className="ng-section-heading">
+          <p className="ng-eyebrow"><Icon name="book" size={18} /> 멘토링 가상 사례 {STORIES.length}편</p>
+          <h2 id="ng-stories-title">이런 고민도 멘토와 나눌 수 있을까요?</h2>
+          <p className="ng-section-intro">마음에 닿는 질문을 펼쳐 멘토와 나눈 대화와 그다음 이야기를 읽어 보세요.</p>
+          <p className="ng-fiction-note">모두 멘토링 과정을 보여주기 위해 만든 가상 사례입니다. 실제 참여자의 기록이나 후기가 아닙니다.</p>
+        </div>
+        <div className="ng-stories">
+          {STORIES.map((story, index) => (
+            <details className="ng-story" key={story.name} open={index === 0}>
+              <summary>
+                <span className="ng-story-person">{story.name} · {story.age}세 · {story.situation}</span>
+                <strong>“{story.question}”</strong>
+                <span className="ng-story-toggle" aria-hidden="true" />
+              </summary>
+              <div className="ng-story-body">
+                <div>
+                  <h3>{story.name}의 고민</h3>
+                  <p>“{story.concern}”</p>
+                  <span className="ng-story-topic">가상 사례 · {TOPICS.find(topic => topic.id === story.topic)?.title}</span>
+                </div>
+                <div className="ng-story-mentor">
+                  <h3>멘토와 나눈 대화</h3>
+                  <p>{story.mentor}</p>
+                </div>
+                <div>
+                  <h3>다음 만남에서</h3>
+                  <p>{story.followUp}</p>
+                </div>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function NextGenerationPage() {
   const me = useOptionalMe();
   const [topicIndex, setTopicIndex] = useState(0);
@@ -88,7 +130,11 @@ export default function NextGenerationPage() {
                 <p className="ng-eyebrow"><span className="ng-sun" aria-hidden="true" />사랑글로벌아카데미 · 다음세대 멘토링</p>
                 <h1 id="ng-title">답을 정해주기보다,<br /><em>함께 길을 찾습니다.</em></h1>
                 <p className="ng-hero-lead">취업부터 인생의 방향까지.<br />청년의 이야기를 듣고, 작은 실천을 함께 만들고,<br className="ng-desktop-break" /> 그다음 걸음까지 살피는 멘토링입니다.</p>
-                <div className="ng-actions"><Link href="/nextgen/workspace" className="ng-button ng-button-primary">내 멘토링 준비하기 <Icon name="arrow" size={18} /></Link><a href="#ng-journey" className="ng-text-link">8주 여정 살펴보기 <span aria-hidden="true">↓</span></a></div>
+                <div className="ng-actions">
+                  <Link href="/nextgen/workspace" className="ng-button ng-button-primary">내 멘토링 준비하기 <Icon name="arrow" size={18} /></Link>
+                  <a href="#ng-stories" className="ng-text-link">가상 사례 {STORIES.length}편 보기 <span aria-hidden="true">↓</span></a>
+                  <a href="#ng-journey" className="ng-text-link">8주 여정 살펴보기 <span aria-hidden="true">↓</span></a>
+                </div>
                 <p className="ng-hero-note">대학부·청년부를 위한 운영 설계 · 8주 파일럿 제안</p>
               </div>
               <div className="ng-hero-visual">
@@ -102,6 +148,8 @@ export default function NextGenerationPage() {
         </section>
 
         <section className="ng-origin"><div className="ng-container ng-origin-grid"><p className="ng-origin-label">이어온 사역 위에<br /><strong>새로운 동행의 틀을</strong></p><div><p>SaGA 다음세대선교그룹은 <strong>‘갓생 멘토링’</strong>으로 대학생과 청년을 섬겨왔습니다. 멘토 한 분 한 분의 소중한 경험에 공통 준비, 대화의 틀, 피드백과 후속 확인을 더합니다.</p><a className="ng-source-link" href={SAGA_SOURCE} target="_blank" rel="noopener noreferrer">SaGA 공식 소식지 · 2025.03.31 <span aria-hidden="true">↗</span></a></div></div></section>
+
+        <MentoringStories />
 
         <section id="ng-topics" className="ng-section"><div className="ng-container">
           <SectionHeading number="01" eyebrow="어떤 이야기든, 여기서 시작" title="지금, 어떤 고민이 있나요?">가까운 주제를 골라보세요. 대화의 출발점과 해볼 수 있는 작은 행동을 보여드립니다.</SectionHeading>

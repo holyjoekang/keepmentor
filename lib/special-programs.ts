@@ -5,6 +5,7 @@ export interface SpecialProgram {
   title: string;
   href: string;
   workspaceHref: string;
+  storiesHref?: string;
   audience: string;
   organization: string;
   description: string;
@@ -23,6 +24,7 @@ export const SPECIAL_PROGRAMS: readonly SpecialProgram[] = [
     title: '다음세대 멘토링',
     href: '/nextgen',
     workspaceHref: '/nextgen/workspace',
+    storiesHref: '/nextgen#ng-stories',
     audience: '사랑의교회 대학부·청년부 청년',
     organization: '사랑글로벌아카데미 다음세대선교그룹',
     description: '취업과 진로부터 삶의 방향, 관계와 신앙의 고민까지. 청년의 이야기를 듣고, 스스로 선택한 작은 실천을 멘토와 함께 이어가는 동행입니다.',
