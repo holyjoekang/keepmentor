@@ -27,9 +27,7 @@
 .special-hub .sp-program-list { display: grid; gap: 24px; }
 .special-hub .sp-program { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); border: 1px solid #dbe1e9; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 34px -25px rgba(35,48,107,.25); }
 .special-hub .sp-program-main { padding: 32px 38px; min-width: 0; }
-.special-hub .sp-program-top { display: flex; align-items: center; gap: 12px; margin-bottom: 19px; }
-.special-hub .sp-program-number { color: #657099; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.special-hub .sp-program-label { color: var(--sp-muted); font-size: 12px; border-left: 1px solid #d2d9e6; padding-left: 12px; }
+.special-hub .sp-program-top { display: flex; align-items: center; gap: 8px; margin-bottom: 19px; color: var(--sp-muted); font-size: 13px; }
 .special-hub .sp-program h3 { margin: 0 0 13px; font-size: 29px; color: var(--sp-ink); letter-spacing: -0.04em; }
 .special-hub .sp-program-description { max-width: 580px; margin: 0 0 25px; color: var(--sp-muted); font-size: 16px; line-height: 1.9; word-break: keep-all; overflow-wrap: anywhere; }
 .special-hub .sp-program-meta { display: grid; gap: 13px; margin: 0 0 28px; padding: 20px 0; border-top: 1px solid var(--sp-line); border-bottom: 1px solid var(--sp-line); }
@@ -51,7 +49,7 @@
 .special-hub .sp-program-topics ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .special-hub .sp-program-topics li { display: flex; align-items: baseline; gap: 10px; color: #344369; font-size: 14px; line-height: 1.65; }
 .special-hub .sp-program-topics li > span { color: #9e671b; font-weight: 700; }
-.special-hub .sp-topics-note { margin: 26px 0 0; color: #627092; font-size: 13px; line-height: 1.8; }
+.special-hub .sp-stories-link { margin-top: 18px; min-height: 44px; }
 .special-hub .sp-availability-note { margin: 17px 0 0; font-size: 13px; color: var(--sp-muted); }
 .special-hub .sp-core-section { padding: 0 0 45px; }
 .special-hub .sp-core { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 25px 28px; background: #faf9f6; border: 1px solid #e9e5dc; border-radius: 12px; }
@@ -94,8 +92,6 @@
   .special-hub .sp-program-topics h4 { font-size: 19px; margin-bottom: 16px; }
   .special-hub .sp-program-topics ul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; }
   .special-hub .sp-program-topics li { font-size: 13px; gap: 6px; }
-  .special-hub .sp-topics-note { margin-top: 18px; }
-  .special-hub .sp-topics-note br { display: none; }
   .special-hub .sp-core { gap: 13px; padding: 22px 20px; }
   .special-hub .sp-core-icon { width: 40px; height: 40px; }
   .special-hub .sp-core-copy > p:last-child { font-size: 13px; }

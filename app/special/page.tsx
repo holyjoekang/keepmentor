@@ -37,10 +37,10 @@ export default function SpecialMentoringPage() {
               <span className="sp-count">{SPECIAL_PROGRAMS.length}개 프로그램</span>
             </div>
             <div className="sp-program-list">
-              {SPECIAL_PROGRAMS.map((program, index) => (
+              {SPECIAL_PROGRAMS.map(program => (
                 <article className="sp-program" key={program.key} aria-labelledby={`sp-${program.key}-title`}>
                   <div className="sp-program-main">
-                    <div className="sp-program-top"><span className="sp-program-number">{String(index + 1).padStart(2, '0')}</span><span className="sp-program-label">{SPECIAL_SECTION.label} 프로그램</span></div>
+                    <div className="sp-program-top"><Icon name="users" size={18} />{SPECIAL_SECTION.label} 프로그램</div>
                     <h3 id={`sp-${program.key}-title`}>{program.title}</h3>
                     <p className="sp-program-description">{program.description}</p>
                     <dl className="sp-program-meta">
@@ -58,7 +58,11 @@ export default function SpecialMentoringPage() {
                     <p className="sp-eyebrow">도움받을 수 있는 주제</p>
                     <h4>함께 나눌 이야기</h4>
                     <ul>{program.topics.map((topic) => <li key={topic}><span aria-hidden="true">＋</span>{topic}</li>)}</ul>
-                    <p className="sp-topics-note">지금 가장 필요한 질문부터,<br />나의 속도에 맞춰 시작합니다.</p>
+                    {program.storiesHref && (
+                      <Link href={program.storiesHref} className="sp-text-link sp-stories-link">
+                        <Icon name="book" size={18} /> 가상 사례로 보는 멘토링 <Icon name="arrow" size={16} />
+                      </Link>
+                    )}
                   </div>
                 </article>
               ))}

@@ -56,6 +56,47 @@
 .ng-section-intro { color: var(--ng-muted); font-size: 15px; line-height: 1.8; margin: 0; max-width: 680px; }
 .ng-sage { background: #eff4ef; }
 .ng-paper { background: var(--ng-paper); }
+.ng-fiction-note { color: #515e58; font-size: 14px; margin: 12px 0 0; border-left: 3px solid var(--ng-gold); padding-left: 12px; }
+#ng-stories { word-break: keep-all; overflow-wrap: anywhere; }
+.ng-stories { display: grid; gap: 10px; }
+.ng-story { background: white; border: 1px solid var(--ng-line); border-radius: 12px; }
+.ng-story[open] { border-color: #9caf9d; }
+.ng-story summary { display: grid; grid-template-columns: 220px 1fr 30px; gap: 18px; align-items: center; list-style: none; padding: 19px 26px; cursor: pointer; color: var(--ng-ink); border-radius: inherit; }
+.ng-story summary::-webkit-details-marker { display: none; }
+.ng-story summary:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.ng-story-person { font-size: 14px; color: var(--ng-green); font-weight: 650; }
+.ng-story-toggle { display: grid; place-items: center; width: 30px; height: 30px; background: var(--ng-sage); border-radius: 50%; }
+.ng-story-toggle::before, .ng-story-toggle::after { content: ""; grid-area: 1 / 1; width: 14px; height: 2px; background: currentColor; }
+.ng-story-toggle::after { transform: rotate(90deg); }
+.ng-story[open] .ng-story-toggle { background: var(--ng-ink); color: white; }
+.ng-story[open] .ng-story-toggle::after { display: none; }
+.ng-story-body { display: grid; grid-template-columns: .82fr .94fr 1.2fr 1.1fr; gap: 24px; margin: 0 26px; border-top: 1px solid var(--ng-line); padding: 24px 0 28px; }
+.ng-story-photo { align-self: start; min-width: 0; color: var(--ng-ink); font-size: 13px; line-height: 1.5; }
+.ng-story-photo img { display: block; width: 100%; aspect-ratio: 5/4; object-fit: cover; border-radius: 9px; margin-bottom: 8px; }
+.ng-story-photo span { display: block; }
+.ng-story-photo span:last-child { color: var(--ng-muted); font-size: 12px; }
+.ng-story-body h3 { color: var(--ng-green); font-size: 15px; margin: 0 0 8px; }
+.ng-story-body p { color: #38483e; font-size: 15px; line-height: 1.85; margin: 0; }
+.ng-story-topic { display: inline-block; font-size: 13px; margin-top: 14px; color: var(--ng-muted); }
+.ng-story-mentor { background: #f1f6f0; padding: 16px 20px; margin-block: -8px; border-radius: 10px; }
+@media (min-width: 641px) and (max-width: 1050px) {
+  .ng-story-body { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1050px) {
+  .ng-story-photo img { aspect-ratio: 2/1; }
+}
+@media (max-width: 900px) {
+  .ng-story summary { grid-template-columns: 1fr 30px; gap: 4px 12px; padding: 16px 18px; }
+  .ng-story-toggle { grid-area: 1 / 2 / 3 / 3; }
+  .ng-story-body { gap: 18px; margin: 0 18px; padding: 18px 0 22px; }
+  .ng-story-mentor { padding: 14px; margin: 0; }
+  .ng-story-topic { margin-top: 6px; }
+}
+@media (max-width: 640px) {
+  .ng-story-body { grid-template-columns: 1fr; }
+  .ng-story-photo span { display: inline; margin-right: 6px; }
+}
+
 .ng-topic-layout { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.3fr); gap: 28px; align-items: stretch; }
 .ng-topic-buttons { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; align-content: start; }
 .ng-page .ng-topic-button { display: grid; grid-template-columns: 34px minmax(0,1fr) 14px; align-items: center; gap: 10px; text-align: left; background: #fff; border: 1px solid #dce4dc; border-radius: 10px; padding: 21px 16px; min-height: 84px; color: #405047; font-size: 14px; font-weight: 600; }
