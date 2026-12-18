@@ -148,11 +148,21 @@ async function checkStories(page) {
   assert.equal(await stories.first().getAttribute('open'), '');
   assert.equal(new Set(await section.locator('summary strong').allTextContents()).size, 10);
   assert.equal(new Set(await section.locator('.ng-story-topic').allTextContents()).size, 6);
+  const sources = await section.locator('.ng-story-photo').evaluateAll(links => links.map(link => link.href));
+  assert.equal(new Set(sources).size, 10);
+  assert(sources.every(url => url.startsWith('https://unsplash.com/photos/')));
+  assert.equal(new Set(await section.locator('.ng-story-photo img').evaluateAll(images => images.map(img => img.src))).size, 10);
   for (const story of await stories.all()) {
     const summary = story.locator('summary');
     if (!(await story.evaluate(el => el.open))) await summary.click();
     const body = story.locator('.ng-story-body');
     assert(await body.isVisible());
+    const photo = body.locator('.ng-story-photo img');
+    await photo.scrollIntoViewIfNeeded();
+    assert(await photo.evaluate(async img => {
+      await img.decode();
+      return img.naturalWidth > 0 && img.alt && getComputedStyle(img).objectFit === 'cover';
+    }));
     const parts = await body.locator('p').allTextContents();
     assert.equal(parts.length, 3);
     assert(parts.every(part => part.trim().length > 20));

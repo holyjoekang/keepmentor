@@ -70,17 +70,31 @@
 .ng-story-toggle::after { transform: rotate(90deg); }
 .ng-story[open] .ng-story-toggle { background: var(--ng-ink); color: white; }
 .ng-story[open] .ng-story-toggle::after { display: none; }
-.ng-story-body { display: grid; grid-template-columns: .85fr 1.15fr 1fr; gap: 28px; margin: 0 26px; border-top: 1px solid var(--ng-line); padding: 24px 0 28px; }
+.ng-story-body { display: grid; grid-template-columns: .82fr .94fr 1.2fr 1.1fr; gap: 24px; margin: 0 26px; border-top: 1px solid var(--ng-line); padding: 24px 0 28px; }
+.ng-story-photo { align-self: start; min-width: 0; color: var(--ng-ink); font-size: 13px; line-height: 1.5; }
+.ng-story-photo img { display: block; width: 100%; aspect-ratio: 5/4; object-fit: cover; border-radius: 9px; margin-bottom: 8px; }
+.ng-story-photo span { display: block; }
+.ng-story-photo span:last-child { color: var(--ng-muted); font-size: 12px; }
 .ng-story-body h3 { color: var(--ng-green); font-size: 15px; margin: 0 0 8px; }
 .ng-story-body p { color: #38483e; font-size: 15px; line-height: 1.85; margin: 0; }
 .ng-story-topic { display: inline-block; font-size: 13px; margin-top: 14px; color: var(--ng-muted); }
 .ng-story-mentor { background: #f1f6f0; padding: 16px 20px; margin-block: -8px; border-radius: 10px; }
+@media (min-width: 641px) and (max-width: 1050px) {
+  .ng-story-body { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1050px) {
+  .ng-story-photo img { aspect-ratio: 2/1; }
+}
 @media (max-width: 900px) {
   .ng-story summary { grid-template-columns: 1fr 30px; gap: 4px 12px; padding: 16px 18px; }
   .ng-story-toggle { grid-area: 1 / 2 / 3 / 3; }
-  .ng-story-body { grid-template-columns: 1fr; gap: 18px; margin: 0 18px; padding: 18px 0 22px; }
+  .ng-story-body { gap: 18px; margin: 0 18px; padding: 18px 0 22px; }
   .ng-story-mentor { padding: 14px; margin: 0; }
   .ng-story-topic { margin-top: 6px; }
+}
+@media (max-width: 640px) {
+  .ng-story-body { grid-template-columns: 1fr; }
+  .ng-story-photo span { display: inline; margin-right: 6px; }
 }
 
 .ng-topic-layout { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.3fr); gap: 28px; align-items: stretch; }

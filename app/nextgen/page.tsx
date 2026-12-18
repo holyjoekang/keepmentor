@@ -64,7 +64,7 @@ function MentoringStories() {
           <p className="ng-eyebrow"><Icon name="book" size={18} /> 멘토링 가상 사례 {STORIES.length}편</p>
           <h2 id="ng-stories-title">이런 고민도 멘토와 나눌 수 있을까요?</h2>
           <p className="ng-section-intro">마음에 닿는 질문을 펼쳐 멘토와 나눈 대화와 그다음 이야기를 읽어 보세요.</p>
-          <p className="ng-fiction-note">모두 멘토링 과정을 보여주기 위해 만든 가상 사례입니다. 실제 참여자의 기록이나 후기가 아닙니다.</p>
+          <p className="ng-fiction-note">인물과 대화는 모두 가상 사례입니다. 사진은 상황을 설명하는 참고용이며 실제 참여자의 모습이나 후기가 아닙니다.</p>
         </div>
         <div className="ng-stories">
           {STORIES.map((story, index) => (
@@ -75,6 +75,11 @@ function MentoringStories() {
                 <span className="ng-story-toggle" aria-hidden="true" />
               </summary>
               <div className="ng-story-body">
+                <a className="ng-story-photo" href={story.photo.source} target="_blank" rel="noopener noreferrer" title="Unsplash에서 원본 사진 보기 (새 창)">
+                  <img src={`/images/nextgen/${story.photo.file}`} alt={story.photo.alt} loading="lazy" />
+                  <span>참고 사진 · Unsplash ↗</span>
+                  <span>{story.photo.author}</span>
+                </a>
                 <div>
                   <h3>{story.name}의 고민</h3>
                   <p>“{story.concern}”</p>

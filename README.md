@@ -146,6 +146,7 @@ gas/Code.gs         Google Apps Script 저장소
 
 - 로고(`components/Logo.tsx`, `app/icon.svg`)는 Keep121의 아치와 앰버 점을 잇고, 멘토의 안내를 뜻하는 상승 화살표를 더했습니다. 색상: Indigo `#23306B`, Dawn `#F2A541`, Pasture `#3E8E6E`.
 - 사진은 Unsplash 라이선스 무료 사진입니다. 출처는 `public/images/CREDITS.md`에 있습니다.
+- 다음세대 가상 사례는 `public/images/nextgen/`의 참고 사진을 사용합니다. 사진이나 작가명을 누르면 Unsplash 원본이 새 창으로 열립니다. 교체 시 `lib/nextgen-stories.ts`의 대체 설명·작가·출처와 사진 출처 문서를 함께 수정합니다.
 
 ## 사례집 데이터
 
