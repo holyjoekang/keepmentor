@@ -171,3 +171,9 @@ node --test tests/*.test.mjs
 ```
 
 운영 DB 전환 시 `READ_ONLY_MODE=1`로 API 저장과 초기 설정을 일시 중단하고 조회·로그인은 유지합니다. 전환 검증 후 `0`으로 되돌려 재배포합니다.
+
+## 연말연시 첫 화면
+
+한국 시간 2026년 12월 20일부터 연말 인사를, 2027년 1월 1일부터 새해 인사를 보여주며 1월 16일에 기본 화면으로 돌아갑니다. 열린 탭과 복귀한 탭 모두 날짜를 다시 확인합니다. 로컬 서버에서 `node scripts/qa-holiday-ui.cjs`로 전환, 화면 폭과 이동을 검증합니다.
+
+[Sunrise in the clouds.jpg](https://commons.wikimedia.org/wiki/File:Sunrise_in_the_clouds.jpg) · Karunakar Rayker · [CC BY 2.0 조건](https://creativecommons.org/licenses/by/2.0/). 원본을 축소해 WebP로 변환했고 화면 비율에 따라 일부만 표시합니다.

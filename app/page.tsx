@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { MentoringArt } from '@/components/MentoringArt';
-import { HolidayScene } from '@/components/HolidayScene';
+import { HolidayScene, useSunrise } from '@/components/HolidayScene';
 import { Icon } from '@/components/icons';
 import { PubFooter, PubNav, useOptionalMe } from '@/components/Public';
 import { SpecialProgramsTeaser } from '@/components/SpecialNavigation';
@@ -16,29 +16,27 @@ const GROUP_LABEL = { global: '글로벌 창업·성장 방법론', korea: '국�
 
 export default function MethodPage() {
   const me = useOptionalMe();
+  const edition = useSunrise();
   const fw = (id: string) => FOUNDATIONS.find((f) => f.id === id);
 
   return (
     <div className="pub">
       <PubNav me={me} />
       <main id="main">
-      <section className="mentor-holiday" aria-labelledby="mentor-holiday-title">
+      <section className="mentor-holiday" data-edition={edition} aria-labelledby="mentor-holiday-title">
         <div className="mentor-holiday-inner">
           <div>
-            <div className="mentor-holiday-kicker"><span aria-hidden="true">✦</span> CHRISTMAS EDITION · KEEPMENTOR</div>
+            <div className="mentor-holiday-kicker">{edition || 'KEEPMENTOR'}</div>
             <h1 id="mentor-holiday-title">더 나은 질문.<br /><span>더 선명한 성장.</span></h1>
-            <p className="mentor-holiday-message">함께 나누는 지혜, 서로에게 건네는 선물.</p>
+            <p className="mentor-holiday-message">{edition ? '누군가의 내일을 밝히는 당신.' : '멘토와 멘티가 함께 만드는 성장의 기록.'}</p>
             <p className="mentor-holiday-description">진단 기준, 단계 판정, 회차 운영, 사람과 AI의 역할, 성과 측정까지 모두 공개합니다. 멘토와 멘티는 같은 절차를 보고 같은 결과물을 남깁니다.</p>
             <div className="hero-actions">
               <Link href={me ? '/home' : '/login'} className="btn primary lg">멘토링 시작하기</Link>
               <Link href="/cases" className="btn lg">사례 살펴보기 →</Link>
             </div>
-            <p className="mentor-holiday-note">올겨울, 함께 배우고 다음 성장을 준비하세요.</p>
+
           </div>
-          <div className="mentor-holiday-visual">
-            <HolidayScene />
-            <p className="mentor-holiday-caption" lang="en">KEEP GROWING, TOGETHER</p>
-          </div>
+          {edition && <HolidayScene />}
         </div>
       </section>
       <div className="home-art"><MentoringArt /></div>

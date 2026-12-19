@@ -2,8 +2,8 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: #faf8f1;
-  color: #173e34;
+  background: #fff9ef;
+  color: #202f57;
   border-bottom: 1px solid #e5e7dc;
 }
 .mentor-holiday::before {
@@ -37,7 +37,7 @@
   letter-spacing: .15em;
   color: #895f32;
 }
-.mentor-holiday-kicker span { color: #9e3f43; font-size: 22px; line-height: 1; }
+.mentor-holiday-kicker span { color: #a74a22; font-size: 22px; line-height: 1; }
 .mentor-holiday h1 {
   margin: 24px 0 20px;
   font-family: inherit;
@@ -45,25 +45,20 @@
   font-weight: 750;
   line-height: 1.22;
   letter-spacing: -.055em;
-  color: #173e34;
+  color: #202f57;
 }
-.mentor-holiday h1 span { color: #9e3f43; }
+.mentor-holiday h1 span { color: #a74a22; }
 .mentor-holiday-message { margin: 0 0 13px; font-size: 19px; line-height: 1.6; font-weight: 650; }
 .mentor-holiday-description { max-width: 530px; margin: 0; font-size: 15px; line-height: 1.85; color: #58675d; word-break: keep-all; }
 .mentor-holiday .hero-actions { justify-content: flex-start; gap: 10px; margin: 27px 0 20px; }
 .mentor-holiday .btn { min-height: 46px; border-radius: 13px; font-size: 14px; padding: 12px 20px; font-weight: 650; background: #fffdf8; color: #204c3e; border-color: #ced6c9; }
-.mentor-holiday .btn.primary { color: #fffdf7; background: #204f41; border-color: #204f41; }
-.mentor-holiday .btn.primary:hover { background: #173e34; }
+.mentor-holiday .btn.primary { color: #fffdf7; background: #23306b; border-color: #23306b; }
+.mentor-holiday .btn.primary:hover { background: #202f57; }
 .mentor-holiday .btn:hover { border-color: #829f8f; }
-.mentor-holiday .btn:focus-visible { outline-color: #9e3f43; }
-.mentor-holiday-note { margin: 0; font-size: 12px; line-height: 1.5; color: #6b7569; }
-.mentor-holiday-visual { position: relative; }
-.mentor-holiday .kh-scene { --kh-scene-height: 430px; border-radius: 26px; }
-.mentor-holiday-caption { margin: 10px 0 0; text-align: center; font-size: 11px; letter-spacing: .13em; color: #6e7b6e; }
+.mentor-holiday .btn:focus-visible { outline-color: #a74a22; }
 @media (max-width: 900px) {
   .mentor-holiday-inner { padding: 36px 24px 32px; gap: 12px; }
   .mentor-holiday h1 { font-size: 40px; }
-  .mentor-holiday .kh-scene { --kh-scene-height: 355px; }
   .mentor-holiday-message { font-size: 16px; }
 }
 @media (max-width: 640px) {
@@ -74,10 +69,63 @@
   .mentor-holiday-message { font-size: 16px; margin-bottom: 9px; }
   .mentor-holiday .hero-actions { margin: 20px 0 14px; gap: 8px; }
   .mentor-holiday .btn { padding: 11px 14px; font-size: 13px; }
-  .mentor-holiday .kh-scene { --kh-scene-height: 340px; border-radius: 22px; }
-  .mentor-holiday-caption { font-size: 10px; }
 }
 @media print {
-  .mentor-holiday-visual { display: none; }
   .mentor-holiday-inner { display: block; padding: 24px; }
+}
+
+/* Each crop keeps the sun inside the frame, including narrow phone screens. */
+figure.kh-scene {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  overflow: hidden;
+  min-width: 0;
+  width: 100%;
+  height: clamp(230px, 26vw, 390px);
+  border-radius: 20px;
+  background: linear-gradient(160deg,#ffdeb0,#cf7e49 50%,#2b3656);
+}
+figure.kh-scene > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--focus,50% 50%);
+  transform-origin: var(--focus,50% 50%);
+  animation: dawn-in 15s ease-out both;
+}
+@keyframes dawn-in { from { transform: scale(1) } to { transform: scale(1.055) } }
+@media (prefers-reduced-motion: reduce) { figure.kh-scene > img { animation: none } }
+figure.kh-scene figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 36px 16px 12px;
+  text-align: left;
+  background: linear-gradient(transparent,rgba(10,20,42,.86));
+  color: #fff;
+  font: 600 13px/1.5 system-ui,sans-serif;
+  letter-spacing: 0;
+}
+figure.kh-scene a { color: white; font: 500 11px/1.5 system-ui,sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+figure.kh-scene a:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+@media(max-width:640px) {
+  figure.kh-scene { height:clamp(146px,45vw,235px);border-radius:14px }
+  figure.kh-scene figcaption { padding: 26px 12px 9px }
+}
+
+figure.kh-scene { --focus: 47% 27%; }
+.mentor-holiday[data-edition=""] .mentor-holiday-inner { display:block; padding-block:28px; }
+.mentor-holiday[data-edition=""] .mentor-holiday-description { max-width:780px; }
+@media (min-width: 901px) { .mentor-holiday figure.kh-scene { height:420px } }
+@media(max-width:410px) {
+  .kpi-layer { grid-template-columns:minmax(0,1fr) !important }
+  .kpi-layer .badge { justify-self:start; white-space:normal }
 }
