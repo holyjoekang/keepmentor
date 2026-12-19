@@ -189,7 +189,7 @@ export function KpiStack() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {KPI_LAYERS.map((k, i) => (
-        <div key={k.level} style={{ display: 'grid', gridTemplateColumns: '120px 1fr auto', gap: 12, alignItems: 'center', padding: '12px 16px', borderRadius: 12, background: i === 0 ? 'var(--accent)' : 'var(--surface)', color: i === 0 ? '#fff' : 'var(--text)', border: i === 0 ? 'none' : '1px solid var(--border)', marginLeft: i * 8, marginRight: i * 8 }}>
+        <div key={k.level} className="kpi-layer" style={{ display: 'grid', gridTemplateColumns: '120px 1fr auto', gap: 12, alignItems: 'center', padding: '12px 16px', borderRadius: 12, background: i === 0 ? 'var(--accent)' : 'var(--surface)', color: i === 0 ? '#fff' : 'var(--text)', border: i === 0 ? 'none' : '1px solid var(--border)', marginLeft: i * 8, marginRight: i * 8 }}>
           <strong>{k.level}</strong>
           <div className="small"><div>{k.metric}</div><div style={{ opacity: 0.75 }}>{k.note}</div></div>
           <span className="badge" style={i === 0 ? { background: 'rgba(255,255,255,0.18)', color: '#fff', borderColor: 'transparent' } : undefined}>Kirkpatrick · {k.kirk}</span>

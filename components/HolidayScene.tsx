@@ -1,40 +1,43 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 
-/** The seasonal scene stays local to this page and releases WebGL on navigation. */
-export function HolidayScene() {
-  const sceneRef = useRef<HTMLDivElement>(null);
+const start = Date.parse('2026-12-20T00:00:00+09:00');
+const newYear = Date.parse('2027-01-01T00:00:00+09:00');
+const end = Date.parse('2027-01-16T00:00:00+09:00');
 
+export function useSunrise() {
+  const [edition, setEdition] = useState('');
   useEffect(() => {
-    const element = sceneRef.current;
-    if (!element) return;
-    let active = true;
-    let dispose: (() => void) | undefined;
-    const moduleUrl = '/assets/js/holiday-3d.js?v=snowglobe-20261215';
-
-    import(/* webpackIgnore: true */ moduleUrl)
-      .then((module) => {
-        if (active && element.isConnected) {
-          dispose = module.mountHolidayScene(element, { variant: 'mentor' });
-        }
-      })
-      .catch(() => { /* The illustrated fallback remains available offline. */ });
-
-    return () => { active = false; dispose?.(); };
+    let timer: number;
+    function refresh() {
+      clearTimeout(timer);
+      const now = Date.now();
+      setEdition(now < start || now >= end ? '' :
+        now < newYear ? 'GOODBYE 2026 · WELCOME 2027' : 'HAPPY NEW YEAR 2027');
+      const next = [start, newYear, end].find(t => t > now);
+      if (next) timer = window.setTimeout(refresh, Math.min(next - now, 86400000));
+    }
+    refresh();
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pageshow', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, []);
+  return edition;
+}
 
+export function HolidayScene() {
   return (
-    <>
-      <link rel="stylesheet" href="/assets/css/holiday-3d.css?v=snowglobe-20261215" precedence="holiday" />
-      <div ref={sceneRef} className="kh-scene" data-holiday-scene="mentor" role="group" aria-label="눈 내리는 유리 스노볼과 산타·루돌프 썰매로 꾸민 KeepMentor 크리스마스">
-        <div className="kh-fallback" aria-hidden="true">
-          <span className="kh-fallback-star">✦</span>
-          <span className="kh-fallback-tree" />
-          <span className="kh-fallback-gift" />
-          <span className="kh-fallback-snow" />
-        </div>
-      </div>
-    </>
+    <figure className="kh-scene">
+      <img src="/assets/pics/mentor-sunrise.webp" alt="히말라야의 겹겹이 쌓인 운해 위로 비추는 아침 해" fetchPriority="high" />
+      <figcaption>
+        <span>히말라야</span>
+        <a href="https://commons.wikimedia.org/wiki/File:Sunrise_in_the_clouds.jpg" target="_blank" rel="noopener noreferrer" aria-label="사진 원본과 이용 조건 · Karunakar Rayker · CC BY 2.0">Karunakar Rayker · CC BY 2.0 ↗</a>
+      </figcaption>
+    </figure>
   );
 }
